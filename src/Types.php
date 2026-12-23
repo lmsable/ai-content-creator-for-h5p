@@ -50,7 +50,7 @@ final class Types {
 			'accordion'    => array( 2, 15, 5 ),
 		);
 		if ( ! isset( $bounds[ $type ] ) ) {
-			throw new \InvalidArgumentException( 'Unknown type: ' . $type );
+			throw new \InvalidArgumentException( 'Unknown type: ' . $type ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Not output here; escaped where it is displayed.
 		}
 		return $bounds[ $type ];
 	}

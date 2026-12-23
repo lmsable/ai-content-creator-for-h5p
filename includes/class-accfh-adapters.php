@@ -56,14 +56,12 @@ class ACCFH_Library_Registry implements LibraryRegistry {
 			}
 		}
 		if ( false === $this->cache[ $key ] ) {
-			throw new BuildException(
-				BuildException::LIB_RESTRICTED,
-				sprintf(
-					/* translators: %s: H5P library machine name, e.g. H5P.TrueFalse */
-					__( 'The content type %s is restricted on this site. Only users who may manage H5P libraries can create it. Ask an administrator.', 'ai-content-creator-for-h5p' ),
-					$machine_name
-				)
+			$message = sprintf(
+				/* translators: %s: H5P library machine name, e.g. H5P.TrueFalse */
+				__( 'The content type %s is restricted on this site. Only users who may manage H5P libraries can create it. Ask an administrator.', 'ai-content-creator-for-h5p' ),
+				$machine_name
 			);
+			throw new BuildException( BuildException::LIB_RESTRICTED, $message ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Not output here; escaped where it is displayed.
 		}
 		return $this->cache[ $key ];
 	}
@@ -180,7 +178,7 @@ class ACCFH_Content_Store implements ContentStore {
 	 */
 	public function save( LibraryRef $library, array $params, string $title, string $language ): int {
 		if ( ! accfh_h5p_active() ) {
-			throw new BuildException( BuildException::SAVE_FAILED, __( 'The H5P plugin is not active.', 'ai-content-creator-for-h5p' ) );
+			throw new BuildException( BuildException::SAVE_FAILED, __( 'The H5P plugin is not active.', 'ai-content-creator-for-h5p' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Not output here; escaped where it is displayed.
 		}
 		$core  = H5P_Plugin::get_instance()->get_h5p_instance( 'core' );
 		$title = Text::title( $title );
@@ -204,7 +202,7 @@ class ACCFH_Content_Store implements ContentStore {
 			)
 		);
 		if ( ! $content_id ) {
-			throw new BuildException( BuildException::SAVE_FAILED, __( 'Failed to save the H5P content.', 'ai-content-creator-for-h5p' ) );
+			throw new BuildException( BuildException::SAVE_FAILED, __( 'Failed to save the H5P content.', 'ai-content-creator-for-h5p' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Not output here; escaped where it is displayed.
 		}
 
 		// Warm up the filtered parameters and slug; H5P also validates the structure here.

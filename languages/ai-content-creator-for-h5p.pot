@@ -385,7 +385,7 @@ msgstr ""
 msgid "Ukrainian"
 msgstr ""
 
-#: includes/ajax.php:21
+#: includes/ajax.php:26
 msgid "Your session has expired. Copy your text, reload the page and try again."
 msgstr ""
 

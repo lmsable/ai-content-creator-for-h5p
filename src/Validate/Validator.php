@@ -149,19 +149,19 @@ final class Validator {
 		self::$messages = Lang::load( self::$locale, 'validator' );
 
 		if ( strlen( $raw ) > self::MAX_INPUT ) {
-			throw new ValidationException( array(), self::msg( 'json_too_large' ) );
+			throw new ValidationException( array(), self::msg( 'json_too_large' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Not output here; escaped where it is displayed.
 		}
 		$data = self::decode( $raw );
 		if ( null === $data ) {
-			throw new ValidationException( array(), self::msg( 'json_parse_error' ) );
+			throw new ValidationException( array(), self::msg( 'json_parse_error' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Not output here; escaped where it is displayed.
 		}
 		if ( ! isset( $data['schema'] ) || self::SCHEMA !== $data['schema'] ) {
-			throw new ValidationException( array(), self::msg( 'schema_missing' ) );
+			throw new ValidationException( array(), self::msg( 'schema_missing' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Not output here; escaped where it is displayed.
 		}
 		$types = Types::all();
 		$type  = isset( $data['type'] ) && is_string( $data['type'] ) ? $data['type'] : '';
 		if ( ! isset( $types[ $type ] ) ) {
-			throw new ValidationException( array(), sprintf( self::msg( 'type_invalid' ), implode( ', ', array_keys( $types ) ) ) );
+			throw new ValidationException( array(), sprintf( self::msg( 'type_invalid' ), implode( ', ', array_keys( $types ) ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Not output here; escaped where it is displayed.
 		}
 
 		$errors = array();
@@ -186,10 +186,8 @@ final class Validator {
 		}
 
 		if ( $errors ) {
-			throw new ValidationException(
-				$errors,
-				self::msg( 'errors_intro' ) . "\n- " . implode( "\n- ", $errors ) . "\n" . self::msg( 'errors_outro' )
-			);
+			$message = self::msg( 'errors_intro' ) . "\n- " . implode( "\n- ", $errors ) . "\n" . self::msg( 'errors_outro' );
+			throw new ValidationException( $errors, $message ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Not output here; escaped where it is displayed.
 		}
 		$clean['schema'] = self::SCHEMA;
 		$clean['type']   = $type;
