@@ -132,6 +132,12 @@ function accfh_create_from_json( $raw, $lang ) {
 		return $err;
 	} catch ( BuildException $e ) {
 		return new WP_Error( $e->getErrorCode(), $e->getMessage() );
+	} catch ( Throwable $e ) {
+		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Only with WP_DEBUG, so the failure can be diagnosed.
+			error_log( 'ai-content-creator-for-h5p: ' . get_class( $e ) . ': ' . $e->getMessage() );
+		}
+		return new WP_Error( 'unexpected', __( 'The content could not be created because of an unexpected error. Please try again; if it keeps happening, check that the H5P plugin and its content types are up to date.', 'ai-content-creator-for-h5p' ) );
 	}
 	return array(
 		'id'    => $id,

@@ -17,7 +17,9 @@ function accfh_ajax_guard() {
 	if ( ! accfh_user_can() ) {
 		wp_send_json_error( array( 'message' => __( 'You are not allowed to create H5P content.', 'ai-content-creator-for-h5p' ) ), 403 );
 	}
-	check_ajax_referer( 'accfh_admin', 'nonce' );
+	if ( ! check_ajax_referer( 'accfh_admin', 'nonce', false ) ) {
+		wp_send_json_error( array( 'message' => __( 'Your session has expired. Copy your text, reload the page and try again.', 'ai-content-creator-for-h5p' ) ), 403 );
+	}
 }
 
 /**

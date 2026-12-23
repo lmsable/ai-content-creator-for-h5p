@@ -386,3 +386,11 @@ msgstr "Szwedzki"
 #: includes/functions.php:72
 msgid "Ukrainian"
 msgstr "Ukraiński"
+
+#: includes/ajax.php:21
+msgid "Your session has expired. Copy your text, reload the page and try again."
+msgstr "Twoja sesja wygasła. Skopiuj swój tekst, odśwież stronę i spróbuj ponownie."
+
+#: includes/functions.php:140
+msgid "The content could not be created because of an unexpected error. Please try again; if it keeps happening, check that the H5P plugin and its content types are up to date."
+msgstr "Nie udało się utworzyć treści z powodu nieoczekiwanego błędu. Spróbuj ponownie; jeśli problem się powtarza, sprawdź, czy wtyczka H5P i jej typy treści są aktualne."

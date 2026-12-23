@@ -45,22 +45,82 @@ final class Validator {
 	private static $locale = 'en';
 
 	/**
-	 * Removes ```json fences and text around a single JSON object.
+	 * Finds the JSON object in the pasted chat answer and decodes it.
+	 *
+	 * Candidates, in order: every ```json fenced block, the first balanced {...} object,
+	 * the text from the first { to the last }, the whole text. The first candidate that is
+	 * an h5p-ai object wins; otherwise the first one that decodes at all (so the caller can
+	 * report the missing schema).
 	 *
 	 * @param string $raw Pasted text.
+	 * @return array|null Decoded object or null when nothing decodes.
 	 */
-	private static function cleanFences( $raw ): string {
-		$raw = trim( (string) $raw );
-		if ( preg_match( '/```(?:json)?\s*(\{.*\})\s*```/is', $raw, $m ) ) {
-			return $m[1];
+	private static function decode( string $raw ): ?array {
+		$raw        = trim( $raw );
+		$candidates = array();
+		if ( preg_match_all( '/```(?:json)?\s*(\{.*?\})\s*```/is', $raw, $m ) ) {
+			$candidates = $m[1];
 		}
-		// The chat added a comment before or after: cut from the first { to the last }.
 		$start = strpos( $raw, '{' );
-		$end   = strrpos( $raw, '}' );
-		if ( false !== $start && false !== $end && $end > $start ) {
-			return substr( $raw, $start, $end - $start + 1 );
+		if ( false !== $start ) {
+			$balanced = self::balancedObject( $raw, $start );
+			if ( null !== $balanced ) {
+				$candidates[] = $balanced;
+			}
+			$end = strrpos( $raw, '}' );
+			if ( false !== $end && $end > $start ) {
+				$candidates[] = substr( $raw, $start, $end - $start + 1 );
+			}
 		}
-		return $raw;
+		$candidates[] = $raw;
+
+		$first = null;
+		foreach ( $candidates as $candidate ) {
+			$data = json_decode( $candidate, true );
+			if ( ! is_array( $data ) ) {
+				continue;
+			}
+			if ( isset( $data['schema'] ) ) {
+				return $data;
+			}
+			if ( null === $first ) {
+				$first = $data;
+			}
+		}
+		return $first;
+	}
+
+	/**
+	 * The {...} object that starts at $start, up to its matching closing brace
+	 * (braces inside JSON strings are ignored), or null when it is not closed.
+	 *
+	 * @param string $text  Text.
+	 * @param int    $start Position of the opening brace.
+	 */
+	private static function balancedObject( string $text, int $start ): ?string {
+		$depth     = 0;
+		$in_string = false;
+		$length    = strlen( $text );
+		for ( $i = $start; $i < $length; $i++ ) {
+			$char = $text[ $i ];
+			if ( $in_string ) {
+				if ( '\\' === $char ) {
+					++$i;
+				} elseif ( '"' === $char ) {
+					$in_string = false;
+				}
+			} elseif ( '"' === $char ) {
+				$in_string = true;
+			} elseif ( '{' === $char ) {
+				++$depth;
+			} elseif ( '}' === $char ) {
+				--$depth;
+				if ( 0 === $depth ) {
+					return substr( $text, $start, $i - $start + 1 );
+				}
+			}
+		}
+		return null;
 	}
 
 	/**
@@ -91,8 +151,8 @@ final class Validator {
 		if ( strlen( $raw ) > self::MAX_INPUT ) {
 			throw new ValidationException( array(), self::msg( 'json_too_large' ) );
 		}
-		$data = json_decode( self::cleanFences( $raw ), true );
-		if ( ! is_array( $data ) ) {
+		$data = self::decode( $raw );
+		if ( null === $data ) {
 			throw new ValidationException( array(), self::msg( 'json_parse_error' ) );
 		}
 		if ( ! isset( $data['schema'] ) || self::SCHEMA !== $data['schema'] ) {
@@ -133,7 +193,7 @@ final class Validator {
 		}
 		$clean['schema'] = self::SCHEMA;
 		$clean['type']   = $type;
-		$clean['title']  = Text::normalize( $title );
+		$clean['title']  = Text::title( $title );
 		return $clean;
 	}
 
@@ -217,13 +277,16 @@ final class Validator {
 	}
 
 	/**
-	 * Optional trimmed string.
+	 * Optional string with a maximum length (measured without HTML); other types count as empty.
 	 *
-	 * @param array  $data Source.
-	 * @param string $key  Key.
+	 * @param array    $data   Source.
+	 * @param string   $key    Key.
+	 * @param int      $max    Maximum length.
+	 * @param string[] $errors Collected errors.
+	 * @param string   $label  Field label.
 	 */
-	private static function optional( array $data, $key ): string {
-		return isset( $data[ $key ] ) && is_string( $data[ $key ] ) ? trim( $data[ $key ] ) : '';
+	private static function vOptional( array $data, $key, $max, array &$errors, $label ): string {
+		return self::vString( $data, $key, 1, $max, $errors, $label, false );
 	}
 
 	/**
@@ -235,6 +298,11 @@ final class Validator {
 	 */
 	private static function vBlanksNotation( $text, array &$errors, $where ): void {
 		if ( '' === $text ) {
+			return;
+		}
+		if ( false !== strpos( $text, '**' ) ) {
+			// Markdown bold or an empty blank: H5P would render stray asterisks.
+			$errors[] = sprintf( self::msg( 'blanks_notation_double' ), $where );
 			return;
 		}
 		if ( ! preg_match( '/\*[^*]+\*/', $text ) ) {
@@ -271,7 +339,7 @@ final class Validator {
 			$clean['answers'][] = array(
 				'text'     => $text,
 				'correct'  => $is,
-				'feedback' => self::optional( $a, 'feedback' ),
+				'feedback' => self::vOptional( $a, 'feedback', 500, $errors, sprintf( self::msg( 'lbl_sub_n_answer' ), $where, $j + 1 ) . self::msg( 'lbl_sub_feedback' ) ),
 			);
 		}
 		if ( count( $clean['answers'] ) >= 2 && 0 === $correct ) {
@@ -296,8 +364,9 @@ final class Validator {
 			$errors[] = self::msg( 'truefalse_correct_required' );
 		}
 		foreach ( array( 'feedback_correct', 'feedback_wrong' ) as $key ) {
-			if ( '' !== self::optional( $data, $key ) ) {
-				$clean[ $key ] = self::optional( $data, $key );
+			$value = self::vOptional( $data, $key, 500, $errors, self::msg( 'lbl_' . $key ) );
+			if ( '' !== $value ) {
+				$clean[ $key ] = $value;
 			}
 		}
 		return $clean;
@@ -313,7 +382,7 @@ final class Validator {
 	private static function validateBlanks( array $data, array &$errors ): array {
 		$blocks = self::vList( $data, 'blocks', 1, 10, $errors, self::msg( 'lbl_blocks' ) );
 		$clean  = array(
-			'instruction' => self::optional( $data, 'instruction' ),
+			'instruction' => self::vOptional( $data, 'instruction', 300, $errors, self::msg( 'lbl_instruction' ) ),
 			'blocks'      => array(),
 		);
 		foreach ( $blocks as $i => $b ) {
@@ -339,7 +408,7 @@ final class Validator {
 	private static function validateDialogCards( array $data, array &$errors ): array {
 		$cards = self::vList( $data, 'cards', 4, 50, $errors, self::msg( 'lbl_cards' ) );
 		$clean = array(
-			'description' => self::optional( $data, 'description' ),
+			'description' => self::vOptional( $data, 'description', 500, $errors, self::msg( 'lbl_description' ) ),
 			'cards'       => array(),
 		);
 		foreach ( $cards as $i => $c ) {
@@ -351,7 +420,7 @@ final class Validator {
 			$clean['cards'][] = array(
 				'front' => self::vString( $c, 'front', 1, 150, $errors, $where . self::msg( 'lbl_sub_front' ) ),
 				'back'  => self::vString( $c, 'back', 1, 300, $errors, $where . self::msg( 'lbl_sub_back' ) ),
-				'tip'   => self::optional( $c, 'tip' ),
+				'tip'   => self::vOptional( $c, 'tip', 300, $errors, $where . self::msg( 'lbl_sub_tip' ) ),
 			);
 		}
 		return $clean;
