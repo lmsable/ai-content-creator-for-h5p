@@ -25,7 +25,9 @@ function accfh_admin_menu() {
 		return;
 	}
 	$title = __( 'AI Content Creator', 'ai-content-creator-for-h5p' );
-	add_submenu_page( 'h5p', $title, $title, 'edit_h5p_contents', 'accfh-creator', 'accfh_render_admin_page' );
+	// Access follows accfh_user_can() (default: edit_h5p_contents), so the filter controls the screen too.
+	$capability = accfh_user_can() ? 'read' : 'do_not_allow';
+	add_submenu_page( 'h5p', $title, $title, $capability, 'accfh-creator', 'accfh_render_admin_page' );
 }
 add_action( 'admin_menu', 'accfh_admin_menu', 20 );
 
@@ -36,7 +38,7 @@ add_action( 'admin_menu', 'accfh_admin_menu', 20 );
  * @return string[]
  */
 function accfh_action_links( $links ) {
-	if ( accfh_h5p_active() ) {
+	if ( accfh_h5p_active() && accfh_user_can() ) {
 		array_unshift( $links, '<a href="' . esc_url( accfh_page_url() ) . '">' . esc_html__( 'Open creator', 'ai-content-creator-for-h5p' ) . '</a>' );
 	}
 	return $links;

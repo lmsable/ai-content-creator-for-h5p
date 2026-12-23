@@ -41,257 +41,257 @@ msgstr ""
 msgid "AI Content Creator"
 msgstr ""
 
-#: includes/admin-page.php:40
+#: includes/admin-page.php:42
 msgid "Open creator"
 msgstr ""
 
-#: includes/admin-page.php:59 includes/admin-page.php:124
+#: includes/admin-page.php:61 includes/admin-page.php:126
 msgid "Number of answers"
 msgstr ""
 
-#: includes/admin-page.php:60
+#: includes/admin-page.php:62
 msgid "Number of items (not applicable)"
 msgstr ""
 
-#: includes/admin-page.php:61
+#: includes/admin-page.php:63
 msgid "Number of text blocks"
 msgstr ""
 
-#: includes/admin-page.php:62
+#: includes/admin-page.php:64
 msgid "Number of flashcards"
 msgstr ""
 
-#: includes/admin-page.php:63
+#: includes/admin-page.php:65
 msgid "Number of panels"
 msgstr ""
 
-#: includes/admin-page.php:80
+#: includes/admin-page.php:82
 msgid "Connection error. Please try again."
 msgstr ""
 
-#: includes/admin-page.php:81
+#: includes/admin-page.php:83
 msgid "Unknown error."
 msgstr ""
 
-#: includes/admin-page.php:82
+#: includes/admin-page.php:84
 msgid "Created H5P content:"
 msgstr ""
 
-#: includes/admin-page.php:83
+#: includes/admin-page.php:85
 msgid "Shortcode to insert in a post or lesson:"
 msgstr ""
 
-#: includes/admin-page.php:84
+#: includes/admin-page.php:86
 msgid "Preview"
 msgstr ""
 
-#: includes/admin-page.php:85
+#: includes/admin-page.php:87
 msgid "Open in H5P Editor"
 msgstr ""
 
 #. translators: 1: minimum number, 2: maximum number
-#: includes/admin-page.php:87
+#: includes/admin-page.php:89
 #, php-format
 msgid "Allowed: %1$d to %2$d. Leave empty for the default."
 msgstr ""
 
-#: includes/admin-page.php:99 includes/ajax.php:18
+#: includes/admin-page.php:101 includes/ajax.php:18
 msgid "You are not allowed to create H5P content."
 msgstr ""
 
-#: includes/admin-page.php:102 includes/ajax.php:64 includes/class-accfh-adapters.php:154
+#: includes/admin-page.php:104 includes/ajax.php:64 includes/class-accfh-adapters.php:182
 msgid "The H5P plugin is not active."
 msgstr ""
 
-#: includes/admin-page.php:107
+#: includes/admin-page.php:109
 msgid "AI Content Creator for H5P"
 msgstr ""
 
-#: includes/admin-page.php:108
+#: includes/admin-page.php:110
 msgid "Create H5P content in three steps: fill in the brief and copy the prompt, paste it into your own ChatGPT, Claude or another chatbot, then paste the JSON answer in step 2. You can refine the created content in the regular H5P editor afterwards (for example, add images)."
 msgstr ""
 
-#: includes/admin-page.php:111
+#: includes/admin-page.php:113
 msgid "Brief and prompt"
 msgstr ""
 
-#: includes/admin-page.php:112
+#: includes/admin-page.php:114
 msgid "We will turn your answers into a ready prompt for the chat."
 msgstr ""
 
-#: includes/admin-page.php:116
+#: includes/admin-page.php:118
 msgid "Content type"
 msgstr ""
 
-#: includes/admin-page.php:125
+#: includes/admin-page.php:127
 msgid "default"
 msgstr ""
 
-#: includes/admin-page.php:129
+#: includes/admin-page.php:131
 msgid "Topic"
 msgstr ""
 
-#: includes/admin-page.php:130
+#: includes/admin-page.php:132
 msgid "e.g. Secure passwords at work"
 msgstr ""
 
-#: includes/admin-page.php:133
+#: includes/admin-page.php:135
 msgid "Target audience"
 msgstr ""
 
-#: includes/admin-page.php:134
+#: includes/admin-page.php:136
 msgid "e.g. office staff, no technical knowledge"
 msgstr ""
 
-#: includes/admin-page.php:137
+#: includes/admin-page.php:139
 msgid "Level"
 msgstr ""
 
-#: includes/admin-page.php:139
+#: includes/admin-page.php:141
 msgid "- select -"
 msgstr ""
 
-#: includes/admin-page.php:140
+#: includes/admin-page.php:142
 msgid "Basic"
 msgstr ""
 
-#: includes/admin-page.php:141
+#: includes/admin-page.php:143
 msgid "Intermediate"
 msgstr ""
 
-#: includes/admin-page.php:142
+#: includes/admin-page.php:144
 msgid "Advanced"
 msgstr ""
 
-#: includes/admin-page.php:146
+#: includes/admin-page.php:148
 msgid "Learning objective"
 msgstr ""
 
-#: includes/admin-page.php:147
+#: includes/admin-page.php:149
 msgid "e.g. learner creates a strong password and recognizes weak ones"
 msgstr ""
 
-#: includes/admin-page.php:150
+#: includes/admin-page.php:152
 msgid "Content language"
 msgstr ""
 
-#: includes/admin-page.php:156
+#: includes/admin-page.php:158
 msgid "The language of the generated content. Exercise buttons (e.g. \"Check\") follow this language too, if the matching H5P library translations are installed."
 msgstr ""
 
-#: includes/admin-page.php:159
+#: includes/admin-page.php:161
 msgid "Tone"
 msgstr ""
 
-#: includes/admin-page.php:161
+#: includes/admin-page.php:163
 msgid "Neutral"
 msgstr ""
 
-#: includes/admin-page.php:162
+#: includes/admin-page.php:164
 msgid "Compliance / Regulatory"
 msgstr ""
 
-#: includes/admin-page.php:163
+#: includes/admin-page.php:165
 msgid "Sales / Motivational"
 msgstr ""
 
-#: includes/admin-page.php:164
+#: includes/admin-page.php:166
 msgid "Onboarding / Friendly"
 msgstr ""
 
-#: includes/admin-page.php:168
+#: includes/admin-page.php:170
 msgid "Source material (optional)"
 msgstr ""
 
-#: includes/admin-page.php:170
+#: includes/admin-page.php:172
 msgid "None - the chat writes from general knowledge of the topic"
 msgstr ""
 
-#: includes/admin-page.php:171
+#: includes/admin-page.php:173
 msgid "I will paste the material as text (below)"
 msgstr ""
 
-#: includes/admin-page.php:172
+#: includes/admin-page.php:174
 msgid "I will attach a file (PDF, DOCX...) directly in the chat window"
 msgstr ""
 
-#: includes/admin-page.php:175
+#: includes/admin-page.php:177
 msgid "After copying the prompt, open your chatbot, attach the file to your message (paperclip / \"Attach\") and paste the prompt. The chat reads the material from the file; nothing is uploaded to this site."
 msgstr ""
 
-#: includes/admin-page.php:177
+#: includes/admin-page.php:179
 msgid "Source material"
 msgstr ""
 
-#: includes/admin-page.php:178
+#: includes/admin-page.php:180
 msgid "Paste a fragment of a procedure, notes or an article for the chat to base the content on."
 msgstr ""
 
-#: includes/admin-page.php:181
+#: includes/admin-page.php:183
 msgid "Fidelity to the source"
 msgstr ""
 
-#: includes/admin-page.php:183
+#: includes/admin-page.php:185
 msgid "Strictly per source"
 msgstr ""
 
-#: includes/admin-page.php:183
+#: includes/admin-page.php:185
 msgid "Balanced"
 msgstr ""
 
-#: includes/admin-page.php:183
+#: includes/admin-page.php:185
 msgid "Free interpretation"
 msgstr ""
 
-#: includes/admin-page.php:184
+#: includes/admin-page.php:186
 msgid "Matters only if you provide source material."
 msgstr ""
 
-#: includes/admin-page.php:189
+#: includes/admin-page.php:191
 msgid "Generate prompt"
 msgstr ""
 
-#: includes/admin-page.php:194
+#: includes/admin-page.php:196
 msgid "Prompt"
 msgstr ""
 
-#: includes/admin-page.php:197
+#: includes/admin-page.php:199
 msgid "Copy to clipboard"
 msgstr ""
 
-#: includes/admin-page.php:198
+#: includes/admin-page.php:200
 msgid "Download as .md"
 msgstr ""
 
-#: includes/admin-page.php:199
+#: includes/admin-page.php:201
 msgid "Copied."
 msgstr ""
 
-#: includes/admin-page.php:201
+#: includes/admin-page.php:203
 msgid "Remember to attach the source document (PDF, DOCX...) to the chat conversation. Without it the chatbot cannot read the material."
 msgstr ""
 
-#: includes/admin-page.php:202
+#: includes/admin-page.php:204
 msgid "Paste the prompt into your chatbot, wait for the answer and copy the entire JSON block from it."
 msgstr ""
 
-#: includes/admin-page.php:207
+#: includes/admin-page.php:209
 msgid "Paste the JSON from the chat"
 msgstr ""
 
-#: includes/admin-page.php:208
+#: includes/admin-page.php:210
 msgid "We will validate the answer and turn it into native H5P content."
 msgstr ""
 
-#: includes/admin-page.php:209
+#: includes/admin-page.php:211
 msgid "JSON answer"
 msgstr ""
 
-#: includes/admin-page.php:210
+#: includes/admin-page.php:212
 msgid "Paste the chat answer: the entire JSON block starting with {\"schema\": \"h5p-ai/v1\", ...}"
 msgstr ""
 
-#: includes/admin-page.php:212
+#: includes/admin-page.php:214
 msgid "Validate and create H5P content"
 msgstr ""
 
@@ -307,7 +307,13 @@ msgstr ""
 msgid "Paste the JSON answer from the chat first."
 msgstr ""
 
-#: includes/class-accfh-adapters.php:178
+#. translators: %s: H5P library machine name, e.g. H5P.TrueFalse
+#: includes/class-accfh-adapters.php:62
+#, php-format
+msgid "The content type %s is restricted on this site. Only users who may manage H5P libraries can create it. Ask an administrator."
+msgstr ""
+
+#: includes/class-accfh-adapters.php:206
 msgid "Failed to save the H5P content."
 msgstr ""
 

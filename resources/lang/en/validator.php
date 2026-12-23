@@ -27,6 +27,7 @@ return array(
 	'card_not_object' => '%s: must be an object {"front": ..., "back": ...}.',
 	'panel_not_object' => '%s: must be an object {"title": ..., "content": ...}.',
 	'block_not_object' => '%s: must be an object {"text_with_blanks": ...}.',
+	'correct_invalid' => '%s: "correct" must be true or false.',
 	'truefalse_correct_required' => 'The "correct" (true/false) field is required.',
 	'char_sing' => 'character',
 	'char_few' => 'characters',

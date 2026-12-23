@@ -1,0 +1,12 @@
+```json
+{
+  "schema": "h5p-ai/v1",
+  "type": "multichoice",
+  "title": "Weak passwords: x<5 and < 8",
+  "question": "Which password length is weak: < 8 characters?",
+  "answers": [
+    { "text": "Anything with length < 8", "correct": true, "feedback": "Right: x<8 is too short." },
+    { "text": "A passphrase of 20 characters", "correct": false }
+  ]
+}
+```

@@ -57,7 +57,7 @@ final class Params {
 		if ( false === strpos( $text, '<' ) ) {
 			return '<p>' . Html::esc( $text ) . '</p>';
 		}
-		$html = self::kses( $text );
+		$html = self::kses( Html::encodeStrayLt( $text ) );
 		return preg_match( '/^\s*<(p|ul|ol|h2|h3)\b/i', $html ) ? $html : '<p>' . $html . '</p>';
 	}
 
@@ -74,7 +74,7 @@ final class Params {
 		if ( false === strpos( $text, '<' ) ) {
 			return '<p style="text-align: center;">' . Html::esc( $text ) . '</p>';
 		}
-		$html = self::kses( $text );
+		$html = self::kses( Html::encodeStrayLt( $text ) );
 		if ( ! preg_match( '/^\s*<(p|ul|ol|h2|h3)\b/i', $html ) ) {
 			return '<p style="text-align: center;">' . $html . '</p>';
 		}
@@ -135,7 +135,7 @@ final class Params {
 		foreach ( (array) $q['answers'] as $a ) {
 			$answers[] = array(
 				'text'            => '<div>' . Html::esc( self::text( $a['text'] ) ) . '</div>',
-				'correct'         => ! empty( $a['correct'] ),
+				'correct'         => true === $a['correct'],
 				'tipsAndFeedback' => array(
 					'tip'               => '',
 					'chosenFeedback'    => isset( $a['feedback'] ) ? self::text( $a['feedback'] ) : '',
@@ -162,7 +162,7 @@ final class Params {
 	public static function paramsTruefalse( array $q, LibraryRef $lib, $lang = 'en' ): array {
 		$params    = array(
 			'question' => self::paragraph( $q['statement'] ),
-			'correct'  => ! empty( $q['correct'] ) ? 'true' : 'false',
+			'correct'  => true === $q['correct'] ? 'true' : 'false',
 		);
 		$behaviour = array();
 		if ( ! empty( $q['feedback_correct'] ) ) {
@@ -186,7 +186,7 @@ final class Params {
 		$parts = preg_split( '/\R{2,}/', trim( (string) $text ) );
 		$html  = '';
 		foreach ( (array) $parts as $part ) {
-			$part = trim( Html::stripTags( (string) $part ) );
+			$part = trim( Html::stripTags( Html::encodeStrayLt( (string) $part ) ) );
 			if ( '' !== $part ) {
 				$html .= '<p>' . Html::esc( $part ) . '</p>';
 			}

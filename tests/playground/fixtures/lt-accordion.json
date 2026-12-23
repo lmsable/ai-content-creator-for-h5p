@@ -1,0 +1,9 @@
+{
+  "schema": "h5p-ai/v1",
+  "type": "accordion",
+  "title": "Password length rules",
+  "panels": [
+    { "title": "Short passwords (< 8)", "content": "<p>Values < 10 are weak; x<5 is <strong>worse</strong>.</p>" },
+    { "title": "Long passwords", "content": "Length 12 or more is fine: 12 > 8." }
+  ]
+}

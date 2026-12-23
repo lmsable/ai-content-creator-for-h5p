@@ -22,6 +22,7 @@ final class BuildException extends \RuntimeException {
 	const LIB_MISSING    = 'lib_missing';
 	const SUBLIB_MISSING = 'sublib_missing';
 	const SAVE_FAILED    = 'save_failed';
+	const LIB_RESTRICTED = 'lib_restricted';
 
 	/**
 	 * Machine-readable error code.

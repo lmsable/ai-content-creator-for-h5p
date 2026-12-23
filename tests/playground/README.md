@@ -26,7 +26,7 @@ Run it once with `--php=8.3` and once with `--php=7.4` (another port). The bluep
 
     BASE=http://127.0.0.1:9410 node test.js
 
-For each content type it generates a prompt, pastes the sample chatbot answer from `fixtures/`, creates the content and checks that it renders in the H5P admin preview and on the front end (a post with `[h5p id="N"]`, created by `make-post.php`) without JavaScript console errors. It also creates a True/False in Polish and checks the Polish H5P labels, checks that invalid JSON, an unsupported type and missing fields are rejected with a clear message, and reads `debug.log` (`debuglog.php`). `EXTRA_REJECT=file1,file2` adds more payloads that must be rejected.
+For each content type it generates a prompt, pastes the sample chatbot answer from `fixtures/`, creates the content and checks that it renders in the H5P admin preview and on the front end (a post with `[h5p id="N"]`, created by `make-post.php`) without JavaScript console errors. It also creates a True/False in Polish and checks the Polish H5P labels, checks that text with a bare "<" (e.g. "< 8 characters", "x<5") is saved intact, that `"correct": "false"` is saved as false, that a restricted H5P content type is refused for an editor and allowed for the admin (`helper.php`), checks that invalid JSON, an unsupported type, missing fields and `"correct": "maybe"` are rejected with a clear message, and reads `debug.log` (`debuglog.php`). `EXTRA_REJECT=file1,file2` adds more payloads that must be rejected.
 
 `node shots.js` retakes the WordPress.org screenshots into `shots/`; copy them to `.wordpress-org/`.
 
@@ -34,4 +34,4 @@ For each content type it generates a prompt, pastes the sample chatbot answer fr
 
 Plugin Check is installed by the blueprint. Open *Tools > Plugin Check*, select *AI Content Creator for H5P* and run all categories (or `wp plugin check ai-content-creator-for-h5p`). Run it against the release package: the working tree contains dev files (`.gitattributes`, `tests/`) that are reported as not permitted but are excluded from the ZIP.
 
-The helper PHP files in this directory (`install-libs.php`, `make-post.php`, `debuglog.php`) are for the test site only and are not part of the plugin.
+The helper PHP files in this directory (`install-libs.php`, `make-post.php`, `debuglog.php`, `helper.php`) are for the test site only and are not part of the plugin. They refuse to run (HTTP 403) unless `/wordpress/wp-content/accfh-playground-test.flag` exists; only `blueprint.json` creates that file.

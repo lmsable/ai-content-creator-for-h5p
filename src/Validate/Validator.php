@@ -150,7 +150,7 @@ final class Validator {
 	 */
 	private static function vString( array $data, $key, $min, $max, array &$errors, $label, $required = true ): string {
 		$val = isset( $data[ $key ] ) && is_string( $data[ $key ] ) ? trim( $data[ $key ] ) : '';
-		$len = mb_strlen( Html::stripTags( $val ) );
+		$len = mb_strlen( Html::visibleText( $val ) );
 		if ( '' === $val ) {
 			if ( $required ) {
 				$errors[] = sprintf( self::msg( 'field_required' ), $label );
@@ -186,6 +186,34 @@ final class Validator {
 			$errors[] = sprintf( self::msg( 'list_too_many' ), $label, count( $list ), $max );
 		}
 		return $list;
+	}
+
+	/**
+	 * Boolean field: true/false, the strings "true"/"false" or the numbers 1/0.
+	 * Anything else is an error; a missing key gives $default.
+	 *
+	 * @param array    $data    Source.
+	 * @param string   $key     Key.
+	 * @param string[] $errors  Collected errors.
+	 * @param string   $where   Location label.
+	 * @param bool     $default Value when the key is missing.
+	 */
+	private static function vBool( array $data, $key, array &$errors, $where, $default = false ): bool {
+		if ( ! array_key_exists( $key, $data ) ) {
+			return $default;
+		}
+		$v = $data[ $key ];
+		if ( is_bool( $v ) ) {
+			return $v;
+		}
+		if ( 'true' === $v || 1 === $v ) {
+			return true;
+		}
+		if ( 'false' === $v || 0 === $v ) {
+			return false;
+		}
+		$errors[] = sprintf( self::msg( 'correct_invalid' ), $where );
+		return false;
 	}
 
 	/**
@@ -236,7 +264,7 @@ final class Validator {
 				continue;
 			}
 			$text = self::vString( $a, 'text', 1, 200, $errors, sprintf( self::msg( 'lbl_sub_n_answer' ), $where, $j + 1 ) );
-			$is   = ! empty( $a['correct'] );
+			$is   = self::vBool( $a, 'correct', $errors, sprintf( self::msg( 'lbl_sub_n_answer' ), $where, $j + 1 ) );
 			if ( $is ) {
 				++$correct;
 			}
@@ -262,7 +290,7 @@ final class Validator {
 	private static function validateTruefalse( array $data, array &$errors ): array {
 		$clean = array(
 			'statement' => self::vString( $data, 'statement', 3, 300, $errors, self::msg( 'lbl_statement' ) ),
-			'correct'   => ! empty( $data['correct'] ),
+			'correct'   => self::vBool( $data, 'correct', $errors, self::msg( 'lbl_question_bare' ) ),
 		);
 		if ( ! array_key_exists( 'correct', $data ) ) {
 			$errors[] = self::msg( 'truefalse_correct_required' );

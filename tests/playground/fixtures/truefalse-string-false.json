@@ -1,0 +1,7 @@
+{
+  "schema": "h5p-ai/v1",
+  "type": "truefalse",
+  "title": "Sticky notes",
+  "statement": "Writing your password on a sticky note on the monitor is safe.",
+  "correct": "false"
+}

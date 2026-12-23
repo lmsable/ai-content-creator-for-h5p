@@ -3,6 +3,11 @@
  "landingPage": "/wp-admin/admin.php?page=accfh-creator",
  "steps": [
   {
+   "step": "writeFile",
+   "path": "/wordpress/wp-content/accfh-playground-test.flag",
+   "data": "Test site of AI Content Creator for H5P. The helpers in /accfh-tests run only while this file exists.\n"
+  },
+  {
    "step": "defineWpConfigConsts",
    "consts": {
     "WP_DEBUG": true,

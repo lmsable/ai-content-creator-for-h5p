@@ -126,11 +126,69 @@ const TYPES = {
     log('content language pl: created', false, plText);
   }
 
+  const helper = async (q) => JSON.parse(await (await page.request.get(`${BASE}/accfh-tests/helper.php?${q}`)).text());
+  const createdId = (text) => { const m = /\(ID (\d+)\)/.exec(text); return m ? m[1] : null; };
+
+  // "<" in text that is not a tag is kept (MultiChoice question/answers, Accordion content).
+  for (const [type, file, expected] of [
+    ['multichoice', 'lt-multichoice.json', ['Which password length is weak: < 8 characters?', 'Anything with length < 8']],
+    ['accordion', 'lt-accordion.json', ['Values < 10 are weak; x<5 is worse.', 'Short passwords (< 8)', '12 > 8']],
+  ]) {
+    await openCreator();
+    take();
+    const id = createdId(await create(fs.readFileSync(path.join(FIX, file), 'utf8'), 'en'));
+    if (!id) { log(`"<" kept: ${type} created`, false, ''); continue; }
+    await page.goto(`${BASE}/accfh-tests/make-post.php?id=${id}`, { waitUntil: 'networkidle', timeout: 120000 });
+    const r = await rendered(TYPES[type]);
+    const body = r.frame ? (await r.frame.locator('body').textContent()).replace(/\s+/g, ' ') : '';
+    const missing = expected.filter((t) => !body.includes(t));
+    log(`"<" kept: ${type} text saved and rendered intact`, r.n > 0 && missing.length === 0, missing.length ? 'missing: ' + JSON.stringify(missing) : expected.join(' | '));
+    const errs = take();
+    log(`"<" kept: ${type} front end 0 JS errors`, errs.length === 0, JSON.stringify(errs));
+  }
+
+  // "correct": "false" (string) is saved as false.
+  await openCreator();
+  take();
+  const sfId = createdId(await create(fs.readFileSync(path.join(FIX, 'truefalse-string-false.json'), 'utf8'), 'en'));
+  const sf = sfId ? await helper(`content=${sfId}`) : {};
+  log('truefalse "correct": "false" saved as false', sf.params && sf.params.correct === 'false', JSON.stringify(sf.params ? sf.params.correct : sf));
+
+  // Restricted content type: refused for an editor (edit_h5p_contents only), allowed for the admin.
+  const setup = await helper('user=1&lib=H5P.TrueFalse&restricted=1');
+  log('restricted: editor has edit_h5p_contents but not manage_h5p_libraries', setup.editor_caps && setup.editor_caps.edit_h5p_contents && !setup.editor_caps.manage_h5p_libraries, JSON.stringify(setup));
+  const ectx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await ectx.addCookies([{ name: 'playground_auto_login_already_happened', value: '1', url: BASE }]);
+  const ep = await ectx.newPage();
+  const eErrors = [];
+  ep.on('pageerror', (e) => eErrors.push(e.message));
+  await ep.goto(`${BASE}/wp-login.php`, { waitUntil: 'domcontentloaded', timeout: 120000 });
+  await ep.fill('#user_login', 'accfh_editor');
+  await ep.fill('#user_pass', 'accfh-editor-pass');
+  await Promise.all([ep.waitForNavigation({ timeout: 120000 }), ep.click('#wp-submit')]);
+  await ep.goto(`${BASE}/wp-admin/admin.php?page=accfh-creator`, { waitUntil: 'networkidle', timeout: 120000 });
+  log('restricted: editor can open the creator', await ep.locator('#accfh-create').count() === 1, ep.url());
+  if (await ep.locator('#accfh-create').count()) {
+    await ep.fill('#accfh-payload', fs.readFileSync(path.join(FIX, 'truefalse.json'), 'utf8'));
+    await ep.click('#accfh-create');
+    await ep.waitForSelector('#accfh-result:not([hidden]) > div', { timeout: 60000 });
+    const et = await ep.locator('#accfh-result').innerText();
+    log('restricted: refused for the editor with a clear message', (await ep.locator('#accfh-result .accfh-err').count()) === 1 && /restricted/.test(et), et.replace(/\s+/g, ' '));
+  }
+  await ectx.close();
+  await openCreator();
+  take();
+  const adminRestricted = await create(fs.readFileSync(path.join(FIX, 'truefalse.json'), 'utf8'), 'en');
+  log('restricted: allowed for the admin', !!createdId(adminRestricted), adminRestricted.replace(/\s+/g, ' ').slice(0, 120));
+  await helper('lib=H5P.TrueFalse&restricted=0');
+  take();
+
   // Payloads that must be rejected with a clear message.
   const rejects = [
     ['invalid JSON', path.join(FIX, 'invalid.json'), /Failed to parse JSON/],
     ['unsupported type', path.join(FIX, 'unsupported-type.json'), /must be one of: multichoice, truefalse, blanks, dialog-cards, accordion/],
     ['missing fields', path.join(FIX, 'missing-fields.json'), /too few items/],
+    ['"correct": "maybe"', path.join(FIX, 'truefalse-maybe.json'), /"correct" must be true or false/],
   ];
   for (const extra of (process.env.EXTRA_REJECT || '').split(',').filter(Boolean)) {
     rejects.push(['extra: ' + path.basename(extra), extra, /must be one of: multichoice, truefalse, blanks, dialog-cards, accordion/]);

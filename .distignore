@@ -1,0 +1,9 @@
+# Files not shipped in the release package (also excluded from git archive via .gitattributes).
+/.git
+/.gitattributes
+/.gitignore
+/.distignore
+/.wordpress-org
+/docs
+/tests
+/README.md

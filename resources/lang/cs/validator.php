@@ -27,6 +27,7 @@ return array(
 	'card_not_object' => '%s: musí být objektem {"front": ..., "back": ...}.',
 	'panel_not_object' => '%s: musí být objektem {"title": ..., "content": ...}.',
 	'block_not_object' => '%s: musí být objektem {"text_with_blanks": ...}.',
+	'correct_invalid' => '%s: pole "correct" musí mít hodnotu true nebo false.',
 	'truefalse_correct_required' => 'Pole „correct" (true/false) je povinné.',
 	'char_sing' => 'znak',
 	'char_few' => 'znaky',

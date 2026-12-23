@@ -11,8 +11,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 return [
-	'lang_rule_pl' => 'Veškerý obsah v češtině s korektní pravopisem a interpunkcí.',
-	'lang_rule_uk' => 'Veškerý obsah cvičení (název, texty, otázky, odpovědi, zpětná vazba) v češtině, korektní pravopis a gramatika. Klíče a struktura JSON zůstávají nezměněny.',
+	'lang_rule_pl' => 'Veškerý obsah v polštině se správným pravopisem a interpunkcí.',
+	'lang_rule_uk' => 'Veškerý obsah cvičení (název, texty, otázky, odpovědi, zpětná vazba) v ukrajinštině, korektní pravopis a gramatika. Klíče a struktura JSON zůstávají nezměněny.',
 	'lang_rule_en' => 'Veškerý obsah cvičení (název, texty, otázky, odpovědi, zpětná vazba) v angličtině na úrovni rodilého mluvčího. Klíče a struktura JSON zůstávají nezměněny.',
 	'lang_rule_cs' => 'Veškerý obsah cvičení (název, texty, otázky, odpovědi, zpětná vazba) v češtině, gramaticky a stylisticky správně. Klíče a struktura JSON zůstávají nezměněny.',
 

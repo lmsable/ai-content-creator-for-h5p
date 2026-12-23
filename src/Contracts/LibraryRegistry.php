@@ -25,6 +25,7 @@ interface LibraryRegistry {
 	 * Latest installed runnable version of a library.
 	 *
 	 * @param string $machine_name Machine name.
+	 * @throws \LMSable\AiContentCreatorH5P\Exceptions\BuildException When the current user may not use the library.
 	 */
 	public function latestRunnable( string $machine_name ): ?LibraryRef;
 

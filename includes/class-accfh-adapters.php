@@ -32,7 +32,11 @@ class ACCFH_Library_Registry implements LibraryRegistry {
 	/**
 	 * Latest installed runnable version.
 	 *
+	 * Respects H5P's "restricted" content types (H5P Content > Libraries): only users with
+	 * H5P's CREATE_RESTRICTED permission (manage_h5p_libraries in H5P 1.17) may use them.
+	 *
 	 * @param string $machine_name Machine name.
+	 * @throws BuildException When the content type is restricted for the current user.
 	 */
 	public function latestRunnable( string $machine_name ): ?LibraryRef {
 		$key = 'latest:' . $machine_name;
@@ -41,13 +45,37 @@ class ACCFH_Library_Registry implements LibraryRegistry {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- H5P plugin table without an API; cached per request.
 			$row                 = $wpdb->get_row(
 				$wpdb->prepare(
-					"SELECT id, name, major_version, minor_version, semantics FROM {$wpdb->prefix}h5p_libraries WHERE name = %s AND runnable = 1 ORDER BY major_version DESC, minor_version DESC LIMIT 1",
+					"SELECT id, name, major_version, minor_version, semantics, restricted FROM {$wpdb->prefix}h5p_libraries WHERE name = %s AND runnable = 1 ORDER BY major_version DESC, minor_version DESC LIMIT 1",
 					$machine_name
 				)
 			);
 			$this->cache[ $key ] = $row ? $this->ref( $row ) : null;
+			if ( $row && '1' === (string) $row->restricted && ! $this->mayCreateRestricted() ) {
+				$this->cache[ $key ] = false;
+			}
+		}
+		if ( false === $this->cache[ $key ] ) {
+			throw new BuildException(
+				BuildException::LIB_RESTRICTED,
+				sprintf(
+					/* translators: %s: H5P library machine name, e.g. H5P.TrueFalse */
+					__( 'The content type %s is restricted on this site. Only users who may manage H5P libraries can create it. Ask an administrator.', 'ai-content-creator-for-h5p' ),
+					$machine_name
+				)
+			);
 		}
 		return $this->cache[ $key ];
+	}
+
+	/**
+	 * Whether the current user may create restricted content types (H5P's own permission check).
+	 */
+	private function mayCreateRestricted(): bool {
+		if ( class_exists( 'H5P_Plugin' ) && class_exists( 'H5PPermission' ) ) {
+			$interface = H5P_Plugin::get_instance()->get_h5p_instance( 'interface' );
+			return (bool) $interface->hasPermission( H5PPermission::CREATE_RESTRICTED );
+		}
+		return current_user_can( 'manage_h5p_libraries' );
 	}
 
 	/**

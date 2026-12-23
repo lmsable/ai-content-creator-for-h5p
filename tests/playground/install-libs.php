@@ -6,6 +6,12 @@
  * @package AiContentCreatorForH5P
  */
 
+// Runs only on the Playground test site: the test blueprint creates this marker file.
+if ( ! file_exists( '/wordpress/wp-content/accfh-playground-test.flag' ) ) {
+	http_response_code( 403 );
+	exit;
+}
+
 ini_set( 'display_errors', '1' );
 require_once '/wordpress/wp-load.php';
 wp_set_current_user( 1 );

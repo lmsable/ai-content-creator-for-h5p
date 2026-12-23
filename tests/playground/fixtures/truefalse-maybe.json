@@ -1,0 +1,7 @@
+{
+  "schema": "h5p-ai/v1",
+  "type": "truefalse",
+  "title": "Unclear answer",
+  "statement": "Changing passwords every week is always required.",
+  "correct": "maybe"
+}

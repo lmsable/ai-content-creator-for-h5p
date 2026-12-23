@@ -20,11 +20,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Text {
 
 	/**
-	 * Strips tags and collapses whitespace (WordPress sanitize_text_field()).
+	 * Strips tags and collapses whitespace (WordPress sanitize_text_field()). A "<" that
+	 * does not start a whitelisted tag is kept as "&lt;" instead of cutting the text.
 	 *
 	 * @param string $str Text.
 	 */
 	public static function normalize( string $str ): string {
-		return sanitize_text_field( $str );
+		return sanitize_text_field( Html::encodeStrayLt( $str ) );
 	}
 }
