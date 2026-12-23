@@ -4,7 +4,7 @@ Tags: h5p, ai, chatgpt, e-learning, quiz
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -99,10 +99,16 @@ No. It is an independent add-on for the H5P plugin and is not affiliated with or
 
 == Changelog ==
 
+= 1.0.1 =
+* Polish translation: Multiple Choice is now "Test wielokrotnego wyboru"; punctuation fix in the Polish Dialog Cards prompt.
+
 = 1.0.0 =
 * First public release: Multiple Choice, True/False Question, Fill in the Blanks, Dialog Cards and Accordion.
 
 == Upgrade Notice ==
+
+= 1.0.1 =
+Polish translation fixes.
 
 = 1.0.0 =
 First public release.

@@ -34,7 +34,7 @@ Every answer is one JSON object with `"schema": "h5p-ai/v1"`, a `"type"` (`multi
 ## Build a release ZIP
 
 ```sh
-git -c core.autocrlf=false archive --prefix=ai-content-creator-for-h5p/ -o ai-content-creator-for-h5p-1.0.0.zip HEAD
+git -c core.autocrlf=false archive --prefix=ai-content-creator-for-h5p/ -o ai-content-creator-for-h5p-1.0.1.zip HEAD
 ```
 
 `tests/`, `docs/`, `.wordpress-org/` and this file are excluded by `.gitattributes`.
