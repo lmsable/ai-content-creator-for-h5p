@@ -1,0 +1,45 @@
+/* AI Content Creator for H5P - creator screen. Uses the WordPress admin font and colors. */
+.accfh-wrap { max-width: 940px; }
+.accfh-wrap * { box-sizing: border-box; }
+.accfh-sub { font-size: 14px; line-height: 1.6; color: #50575e; max-width: 760px; }
+
+.accfh-card { background: #fff; border: 1px solid #dcdcde; border-radius: 8px; padding: 24px; margin: 20px 0; }
+.accfh-card h2 { display: flex; align-items: center; gap: 10px; font-size: 18px; margin: 0; }
+.accfh-card-desc { color: #50575e; margin: 6px 0 20px; }
+.accfh-step { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: #2271b1; color: #fff; font-size: 13px; font-weight: 600; }
+
+.accfh-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 20px; }
+.accfh-field--full { grid-column: 1 / -1; }
+.accfh-field > label, .accfh-label { display: block; font-weight: 600; color: #1d2327; margin-bottom: 6px; }
+.accfh-req { color: #b32d2e; }
+.accfh-hint { font-size: 12px; line-height: 1.5; color: #646970; margin: 6px 0 0; }
+.accfh-wrap input[type="text"], .accfh-wrap input[type="number"], .accfh-wrap select, .accfh-wrap textarea { width: 100%; max-width: none; }
+.accfh-wrap #accfh-prompt, .accfh-wrap #accfh-payload { font-family: Consolas, Monaco, "Courier New", monospace; font-size: 12.5px; line-height: 1.5; }
+.accfh-wrap #accfh-prompt { margin-top: 16px; background: #f6f7f7; }
+#accfh-source { margin-top: 10px; }
+
+.accfh-radios { border: 0; padding: 0; margin: 0; }
+.accfh-radios label { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 7px; line-height: 1.5; }
+.accfh-radios input[type="radio"] { margin-top: 3px; }
+.accfh-hintbox { background: #fcf9e8; border-left: 4px solid #dba617; padding: 10px 12px; margin-top: 10px; line-height: 1.55; }
+
+.accfh-wrap input[type="range"] { width: 100%; max-width: 25em; display: block; }
+.accfh-fidelity-labels { display: flex; justify-content: space-between; gap: 12px; max-width: 25em; color: #646970; font-size: 12px; }
+.accfh-fidelity-labels span:nth-child(2) { text-align: center; }
+.accfh-fidelity-labels span:last-child { text-align: right; }
+#accfh-fidelity:disabled, #accfh-fidelity:disabled ~ .accfh-fidelity-labels { opacity: .45; }
+
+.accfh-actions { display: flex; align-items: center; gap: 10px; margin: 20px 0 0; }
+.accfh-wrap .spinner { float: none; margin: 0; }
+#accfh-copied { color: #008a20; font-weight: 600; }
+
+#accfh-result { margin-top: 18px; }
+.accfh-ok { background: #edfaef; border-left: 4px solid #00a32a; padding: 14px 18px; }
+.accfh-ok p { margin: 0 0 10px; }
+.accfh-ok p:last-child { margin-bottom: 0; }
+.accfh-err { background: #fcf0f1; border-left: 4px solid #d63638; padding: 14px 18px; margin-top: 18px; line-height: 1.6; white-space: pre-wrap; }
+.accfh-ok code { user-select: all; }
+
+@media (max-width: 782px) {
+	.accfh-grid { grid-template-columns: 1fr; }
+}

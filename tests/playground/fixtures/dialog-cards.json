@@ -1,0 +1,13 @@
+{
+  "schema": "h5p-ai/v1",
+  "type": "dialog-cards",
+  "title": "Password security terms",
+  "description": "Read the term, think of the meaning, then turn the card.",
+  "cards": [
+    { "front": "Passphrase", "back": "A password made of several random words, long and easy to remember.", "tip": "Think of words." },
+    { "front": "Password manager", "back": "An app that stores your passwords in an encrypted vault and fills them in for you.", "tip": "" },
+    { "front": "Two-factor authentication (2FA)", "back": "Logging in with something you know (password) and something you have (phone, key).", "tip": "Two different things." },
+    { "front": "Credential stuffing", "back": "An attack that tries passwords leaked from one site on many other sites.", "tip": "Why reuse is risky." },
+    { "front": "Phishing", "back": "A fake message that tries to trick you into revealing your password.", "tip": "" }
+  ]
+}

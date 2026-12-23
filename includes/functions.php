@@ -1,0 +1,140 @@
+<?php
+/**
+ * Helpers shared by the admin page and the AJAX handlers.
+ *
+ * @package AiContentCreatorForH5P
+ * @license GPL-2.0-or-later
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+use LMSable\AiContentCreatorH5P\Exceptions\BuildException;
+use LMSable\AiContentCreatorH5P\Exceptions\ValidationException;
+use LMSable\AiContentCreatorH5P\H5pAi;
+use LMSable\AiContentCreatorH5P\Prompt\PromptBuilder;
+use LMSable\AiContentCreatorH5P\Types;
+use LMSable\AiContentCreatorH5P\Validate\Validator;
+
+/**
+ * Whether the official H5P plugin is active.
+ */
+function accfh_h5p_active() {
+	return class_exists( 'H5P_Plugin' );
+}
+
+/**
+ * Whether the current user may use the creator (H5P's own "create content" capability).
+ */
+function accfh_user_can() {
+	/**
+	 * Filters whether the current user may use the creator.
+	 *
+	 * @param bool $can Default: current_user_can( 'edit_h5p_contents' ).
+	 */
+	return (bool) apply_filters( 'accfh_user_can', current_user_can( 'edit_h5p_contents' ) );
+}
+
+/**
+ * Content type labels shown in the UI.
+ *
+ * @return array<string, string>
+ */
+function accfh_type_labels() {
+	return array(
+		'multichoice'  => __( 'Multiple Choice', 'ai-content-creator-for-h5p' ),
+		'truefalse'    => __( 'True/False Question', 'ai-content-creator-for-h5p' ),
+		'blanks'       => __( 'Fill in the Blanks', 'ai-content-creator-for-h5p' ),
+		'dialog-cards' => __( 'Flashcards (Dialog Cards)', 'ai-content-creator-for-h5p' ),
+		'accordion'    => __( 'Accordion', 'ai-content-creator-for-h5p' ),
+	);
+}
+
+/**
+ * Content languages offered in the UI: H5P language code => label.
+ *
+ * @return array<string, string>
+ */
+function accfh_content_languages() {
+	return array(
+		'en'    => __( 'English', 'ai-content-creator-for-h5p' ),
+		'pl'    => __( 'Polish', 'ai-content-creator-for-h5p' ),
+		'cs'    => __( 'Czech', 'ai-content-creator-for-h5p' ),
+		'de'    => __( 'German', 'ai-content-creator-for-h5p' ),
+		'es'    => __( 'Spanish', 'ai-content-creator-for-h5p' ),
+		'fr'    => __( 'French', 'ai-content-creator-for-h5p' ),
+		'it'    => __( 'Italian', 'ai-content-creator-for-h5p' ),
+		'nl'    => __( 'Dutch', 'ai-content-creator-for-h5p' ),
+		'nb'    => __( 'Norwegian (Bokmal)', 'ai-content-creator-for-h5p' ),
+		'pt-br' => __( 'Portuguese (Brazil)', 'ai-content-creator-for-h5p' ),
+		'sv'    => __( 'Swedish', 'ai-content-creator-for-h5p' ),
+		'uk'    => __( 'Ukrainian', 'ai-content-creator-for-h5p' ),
+	);
+}
+
+/**
+ * Normalizes a content language code; unknown codes fall back to English.
+ *
+ * @param string $lang Code.
+ */
+function accfh_sanitize_lang( $lang ) {
+	$lang = strtolower( (string) $lang );
+	return isset( accfh_content_languages()[ $lang ] ) ? $lang : 'en';
+}
+
+/**
+ * Catalog locale of the user interface (validation messages): en, pl or cs.
+ */
+function accfh_ui_locale() {
+	$prefix = substr( (string) get_user_locale(), 0, 2 );
+	return in_array( $prefix, array( 'pl', 'cs' ), true ) ? $prefix : 'en';
+}
+
+/**
+ * Default content language from the user's locale.
+ */
+function accfh_default_content_lang() {
+	$locale = strtolower( str_replace( '_', '-', (string) get_user_locale() ) );
+	if ( 'pt-br' === $locale ) {
+		return 'pt-br';
+	}
+	return accfh_sanitize_lang( substr( $locale, 0, 2 ) );
+}
+
+/**
+ * Brief -> prompt.
+ *
+ * @param string $type  Type slug.
+ * @param array  $brief Brief.
+ */
+function accfh_build_prompt( $type, array $brief ) {
+	return PromptBuilder::build( (string) $type, $brief );
+}
+
+/**
+ * Pasted JSON -> validated data -> saved H5P content.
+ *
+ * @param string $raw  Pasted JSON.
+ * @param string $lang Content language.
+ * @return array|WP_Error array( id, title ) or error with the message (and 'validation' data).
+ */
+function accfh_create_from_json( $raw, $lang ) {
+	$locale = accfh_ui_locale();
+	try {
+		$data     = Validator::parse( (string) $raw, $locale );
+		$builders = Types::builders();
+		$built    = call_user_func( array( $builders[ $data['type'] ], 'build' ), $data, $lang, $locale );
+		$id       = H5pAi::store()->save( $built->library, $built->params, $data['title'], $lang );
+	} catch ( ValidationException $e ) {
+		$err = new WP_Error( 'validation', $e->getMessage() );
+		$err->add_data( $e->getErrors(), 'validation' );
+		return $err;
+	} catch ( BuildException $e ) {
+		return new WP_Error( $e->getErrorCode(), $e->getMessage() );
+	}
+	return array(
+		'id'    => $id,
+		'title' => $data['title'],
+	);
+}

@@ -1,0 +1,54 @@
+<?php
+/**
+ * Validator messages - English.
+ *
+ * @package AiContentCreatorForH5P
+ * @license GPL-2.0-or-later
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+return array(
+	'json_too_large' => 'Pasted text is larger than 1 MB. This does not look like a valid chat response.',
+	'json_parse_error' => 'Failed to parse JSON. Copy the entire code block from the chat (from { to }) and paste again. You can also paste this message into the chat and ask for a corrected JSON.',
+	'schema_missing' => 'JSON does not have a "schema": "h5p-ai/v1" field. Use the prompt generated in step 1 — it contains the required format.',
+	'type_invalid' => 'The "type" field must be one of: %s.',
+	'field_required' => '%s: field is required.',
+	'field_too_short' => '%s: too short (min. %d %s).',
+	'field_too_long' => '%s: too long (%d %s, max. %d).',
+	'list_too_few' => '%s: too few items — has %d, required minimum %d.',
+	'list_too_many' => '%s: too many items — has %d, allowed maximum %d.',
+	'blanks_notation_missing' => '%s: text with blanks does not contain any blank in *answer* notation.',
+	'blanks_notation_unmatched' => '%s: unmatched asterisks — each blank must have an opening and closing asterisk.',
+	'answer_not_object' => '%s: answer %d must be an object {"text": ..., "correct": ...}.',
+	'no_correct_answer' => '%s: no answer has "correct": true.',
+	'card_not_object' => '%s: must be an object {"front": ..., "back": ...}.',
+	'panel_not_object' => '%s: must be an object {"title": ..., "content": ...}.',
+	'block_not_object' => '%s: must be an object {"text_with_blanks": ...}.',
+	'truefalse_correct_required' => 'The "correct" (true/false) field is required.',
+	'char_sing' => 'character',
+	'char_few' => 'characters',
+	'char_many' => 'characters',
+	'lbl_title' => 'Title ("title")',
+	'lbl_cards' => 'Flashcards ("cards")',
+	'lbl_panels' => 'Panels ("panels")',
+	'lbl_blocks' => 'Text blocks ("blocks")',
+	'lbl_statement' => 'Statement ("statement")',
+	'lbl_text_blanks' => 'Text with blanks ("text_with_blanks")',
+	'lbl_question_bare' => 'Question',
+	'lbl_n_card' => 'Flashcard %d',
+	'lbl_n_panel' => 'Panel %d',
+	'lbl_n_block' => 'Block %d',
+	'lbl_sub_n_answer' => '%s: answer %d',
+	'lbl_sub_content' => ': content ("content")',
+	'lbl_sub_front' => ': front ("front")',
+	'lbl_sub_back' => ': back ("back")',
+	'lbl_sub_title' => ': title ("title")',
+	'lbl_sub_answers' => ': answers ("answers")',
+	'lbl_sub_question' => ': question ("question")',
+	'lbl_sub_text_blanks' => ': text with blanks ("text_with_blanks")',
+	'errors_intro' => 'The JSON has errors:',
+	'errors_outro' => 'Paste this list into the chat and ask for a corrected JSON.',
+);

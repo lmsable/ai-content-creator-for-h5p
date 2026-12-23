@@ -1,0 +1,355 @@
+<?php
+/**
+ * Validation of the pasted h5p-ai/v1 JSON.
+ *
+ * @package AiContentCreatorForH5P
+ * @license GPL-2.0-or-later
+ */
+
+declare(strict_types=1);
+
+namespace LMSable\AiContentCreatorH5P\Validate;
+
+use LMSable\AiContentCreatorH5P\Exceptions\ValidationException;
+use LMSable\AiContentCreatorH5P\Support\Html;
+use LMSable\AiContentCreatorH5P\Support\Lang;
+use LMSable\AiContentCreatorH5P\Support\Text;
+use LMSable\AiContentCreatorH5P\Types;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Strips markdown fences, decodes the JSON and validates it per type.
+ * All problems are collected (not only the first one), so the user can paste the
+ * list back into the chat and ask for a corrected answer.
+ */
+final class Validator {
+
+	const MAX_INPUT = 1048576; // 1 MB.
+	const SCHEMA    = 'h5p-ai/v1';
+
+	/**
+	 * Messages of the current locale.
+	 *
+	 * @var array
+	 */
+	private static $messages = array();
+
+	/**
+	 * Current locale.
+	 *
+	 * @var string
+	 */
+	private static $locale = 'en';
+
+	/**
+	 * Removes ```json fences and text around a single JSON object.
+	 *
+	 * @param string $raw Pasted text.
+	 */
+	private static function cleanFences( $raw ): string {
+		$raw = trim( (string) $raw );
+		if ( preg_match( '/```(?:json)?\s*(\{.*\})\s*```/is', $raw, $m ) ) {
+			return $m[1];
+		}
+		// The chat added a comment before or after: cut from the first { to the last }.
+		$start = strpos( $raw, '{' );
+		$end   = strrpos( $raw, '}' );
+		if ( false !== $start && false !== $end && $end > $start ) {
+			return substr( $raw, $start, $end - $start + 1 );
+		}
+		return $raw;
+	}
+
+	/**
+	 * Message by key (current locale, English fallback).
+	 *
+	 * @param string $key Key.
+	 */
+	private static function msg( string $key ): string {
+		if ( isset( self::$messages[ $key ] ) ) {
+			return (string) self::$messages[ $key ];
+		}
+		$fallback = Lang::load( 'en', 'validator' );
+		return isset( $fallback[ $key ] ) ? (string) $fallback[ $key ] : $key;
+	}
+
+	/**
+	 * Full parse and validation.
+	 *
+	 * @param string $raw    Pasted text.
+	 * @param string $locale Message locale (en, pl, cs).
+	 * @return array Normalized data.
+	 * @throws ValidationException When the JSON is invalid.
+	 */
+	public static function parse( string $raw, string $locale = 'en' ): array {
+		self::$locale   = in_array( $locale, Lang::LOCALES, true ) ? $locale : 'en';
+		self::$messages = Lang::load( self::$locale, 'validator' );
+
+		if ( strlen( $raw ) > self::MAX_INPUT ) {
+			throw new ValidationException( array(), self::msg( 'json_too_large' ) );
+		}
+		$data = json_decode( self::cleanFences( $raw ), true );
+		if ( ! is_array( $data ) ) {
+			throw new ValidationException( array(), self::msg( 'json_parse_error' ) );
+		}
+		if ( ! isset( $data['schema'] ) || self::SCHEMA !== $data['schema'] ) {
+			throw new ValidationException( array(), self::msg( 'schema_missing' ) );
+		}
+		$types = Types::all();
+		$type  = isset( $data['type'] ) && is_string( $data['type'] ) ? $data['type'] : '';
+		if ( ! isset( $types[ $type ] ) ) {
+			throw new ValidationException( array(), sprintf( self::msg( 'type_invalid' ), implode( ', ', array_keys( $types ) ) ) );
+		}
+
+		$errors = array();
+		$title  = self::vString( $data, 'title', 3, 150, $errors, self::msg( 'lbl_title' ) );
+
+		switch ( $type ) {
+			case 'multichoice':
+				$clean = self::vMultichoice( $data, $errors, self::msg( 'lbl_question_bare' ) );
+				break;
+			case 'truefalse':
+				$clean = self::validateTruefalse( $data, $errors );
+				break;
+			case 'blanks':
+				$clean = self::validateBlanks( $data, $errors );
+				break;
+			case 'dialog-cards':
+				$clean = self::validateDialogCards( $data, $errors );
+				break;
+			default:
+				$clean = self::validateAccordion( $data, $errors );
+				break;
+		}
+
+		if ( $errors ) {
+			throw new ValidationException(
+				$errors,
+				self::msg( 'errors_intro' ) . "\n- " . implode( "\n- ", $errors ) . "\n" . self::msg( 'errors_outro' )
+			);
+		}
+		$clean['schema'] = self::SCHEMA;
+		$clean['type']   = $type;
+		$clean['title']  = Text::normalize( $title );
+		return $clean;
+	}
+
+	/**
+	 * Required or optional string with length limits (measured without HTML).
+	 *
+	 * @param array    $data     Source.
+	 * @param string   $key      Key.
+	 * @param int      $min      Minimum length.
+	 * @param int      $max      Maximum length.
+	 * @param string[] $errors   Collected errors.
+	 * @param string   $label    Field label.
+	 * @param bool     $required Required.
+	 */
+	private static function vString( array $data, $key, $min, $max, array &$errors, $label, $required = true ): string {
+		$val = isset( $data[ $key ] ) && is_string( $data[ $key ] ) ? trim( $data[ $key ] ) : '';
+		$len = mb_strlen( Html::stripTags( $val ) );
+		if ( '' === $val ) {
+			if ( $required ) {
+				$errors[] = sprintf( self::msg( 'field_required' ), $label );
+			}
+			return '';
+		}
+		if ( $len < $min ) {
+			$form     = Lang::plural( self::$locale, $min, self::msg( 'char_sing' ), self::msg( 'char_few' ), self::msg( 'char_many' ) );
+			$errors[] = sprintf( self::msg( 'field_too_short' ), $label, $min, $form );
+		} elseif ( $len > $max ) {
+			$form     = Lang::plural( self::$locale, $len, self::msg( 'char_sing' ), self::msg( 'char_few' ), self::msg( 'char_many' ) );
+			$errors[] = sprintf( self::msg( 'field_too_long' ), $label, $len, $form, $max );
+		}
+		return $val;
+	}
+
+	/**
+	 * List with item count limits.
+	 *
+	 * @param array    $data   Source.
+	 * @param string   $key    Key.
+	 * @param int      $min    Minimum items.
+	 * @param int      $max    Maximum items.
+	 * @param string[] $errors Collected errors.
+	 * @param string   $label  Field label.
+	 * @return array
+	 */
+	private static function vList( array $data, $key, $min, $max, array &$errors, $label ): array {
+		$list = isset( $data[ $key ] ) && is_array( $data[ $key ] ) ? array_values( $data[ $key ] ) : array();
+		if ( count( $list ) < $min ) {
+			$errors[] = sprintf( self::msg( 'list_too_few' ), $label, count( $list ), $min );
+		} elseif ( count( $list ) > $max ) {
+			$errors[] = sprintf( self::msg( 'list_too_many' ), $label, count( $list ), $max );
+		}
+		return $list;
+	}
+
+	/**
+	 * Optional trimmed string.
+	 *
+	 * @param array  $data Source.
+	 * @param string $key  Key.
+	 */
+	private static function optional( array $data, $key ): string {
+		return isset( $data[ $key ] ) && is_string( $data[ $key ] ) ? trim( $data[ $key ] ) : '';
+	}
+
+	/**
+	 * Blank notation: at least one *answer* and paired asterisks.
+	 *
+	 * @param string   $text   Text with blanks.
+	 * @param string[] $errors Collected errors.
+	 * @param string   $where  Location label.
+	 */
+	private static function vBlanksNotation( $text, array &$errors, $where ): void {
+		if ( '' === $text ) {
+			return;
+		}
+		if ( ! preg_match( '/\*[^*]+\*/', $text ) ) {
+			$errors[] = sprintf( self::msg( 'blanks_notation_missing' ), $where );
+		} elseif ( 0 !== substr_count( $text, '*' ) % 2 ) {
+			$errors[] = sprintf( self::msg( 'blanks_notation_unmatched' ), $where );
+		}
+	}
+
+	/**
+	 * Multiple choice question: question + 2-5 answers, at least one correct.
+	 *
+	 * @param array    $q      Source.
+	 * @param string[] $errors Collected errors.
+	 * @param string   $where  Location label.
+	 * @return array
+	 */
+	private static function vMultichoice( array $q, array &$errors, $where ): array {
+		$clean             = array();
+		$clean['question'] = self::vString( $q, 'question', 3, 300, $errors, $where . self::msg( 'lbl_sub_question' ) );
+		$answers           = self::vList( $q, 'answers', 2, 5, $errors, $where . self::msg( 'lbl_sub_answers' ) );
+		$correct           = 0;
+		$clean['answers']  = array();
+		foreach ( $answers as $j => $a ) {
+			if ( ! is_array( $a ) ) {
+				$errors[] = sprintf( self::msg( 'answer_not_object' ), $where, $j + 1 );
+				continue;
+			}
+			$text = self::vString( $a, 'text', 1, 200, $errors, sprintf( self::msg( 'lbl_sub_n_answer' ), $where, $j + 1 ) );
+			$is   = ! empty( $a['correct'] );
+			if ( $is ) {
+				++$correct;
+			}
+			$clean['answers'][] = array(
+				'text'     => $text,
+				'correct'  => $is,
+				'feedback' => self::optional( $a, 'feedback' ),
+			);
+		}
+		if ( count( $clean['answers'] ) >= 2 && 0 === $correct ) {
+			$errors[] = sprintf( self::msg( 'no_correct_answer' ), $where );
+		}
+		return $clean;
+	}
+
+	/**
+	 * True/false: statement + correct + optional feedback.
+	 *
+	 * @param array    $data   Source.
+	 * @param string[] $errors Collected errors.
+	 * @return array
+	 */
+	private static function validateTruefalse( array $data, array &$errors ): array {
+		$clean = array(
+			'statement' => self::vString( $data, 'statement', 3, 300, $errors, self::msg( 'lbl_statement' ) ),
+			'correct'   => ! empty( $data['correct'] ),
+		);
+		if ( ! array_key_exists( 'correct', $data ) ) {
+			$errors[] = self::msg( 'truefalse_correct_required' );
+		}
+		foreach ( array( 'feedback_correct', 'feedback_wrong' ) as $key ) {
+			if ( '' !== self::optional( $data, $key ) ) {
+				$clean[ $key ] = self::optional( $data, $key );
+			}
+		}
+		return $clean;
+	}
+
+	/**
+	 * Fill in the blanks: 1-10 text blocks in *answer* notation.
+	 *
+	 * @param array    $data   Source.
+	 * @param string[] $errors Collected errors.
+	 * @return array
+	 */
+	private static function validateBlanks( array $data, array &$errors ): array {
+		$blocks = self::vList( $data, 'blocks', 1, 10, $errors, self::msg( 'lbl_blocks' ) );
+		$clean  = array(
+			'instruction' => self::optional( $data, 'instruction' ),
+			'blocks'      => array(),
+		);
+		foreach ( $blocks as $i => $b ) {
+			$where = sprintf( self::msg( 'lbl_n_block' ), $i + 1 );
+			if ( ! is_array( $b ) ) {
+				$errors[] = sprintf( self::msg( 'block_not_object' ), $where );
+				continue;
+			}
+			$text = self::vString( $b, 'text_with_blanks', 5, 900, $errors, $where . self::msg( 'lbl_sub_text_blanks' ) );
+			self::vBlanksNotation( $text, $errors, $where );
+			$clean['blocks'][] = array( 'text_with_blanks' => $text );
+		}
+		return $clean;
+	}
+
+	/**
+	 * Dialog cards: 4-50 cards with front, back and optional tip.
+	 *
+	 * @param array    $data   Source.
+	 * @param string[] $errors Collected errors.
+	 * @return array
+	 */
+	private static function validateDialogCards( array $data, array &$errors ): array {
+		$cards = self::vList( $data, 'cards', 4, 50, $errors, self::msg( 'lbl_cards' ) );
+		$clean = array(
+			'description' => self::optional( $data, 'description' ),
+			'cards'       => array(),
+		);
+		foreach ( $cards as $i => $c ) {
+			$where = sprintf( self::msg( 'lbl_n_card' ), $i + 1 );
+			if ( ! is_array( $c ) ) {
+				$errors[] = sprintf( self::msg( 'card_not_object' ), $where );
+				continue;
+			}
+			$clean['cards'][] = array(
+				'front' => self::vString( $c, 'front', 1, 150, $errors, $where . self::msg( 'lbl_sub_front' ) ),
+				'back'  => self::vString( $c, 'back', 1, 300, $errors, $where . self::msg( 'lbl_sub_back' ) ),
+				'tip'   => self::optional( $c, 'tip' ),
+			);
+		}
+		return $clean;
+	}
+
+	/**
+	 * Accordion: 2-15 panels with title and content.
+	 *
+	 * @param array    $data   Source.
+	 * @param string[] $errors Collected errors.
+	 * @return array
+	 */
+	private static function validateAccordion( array $data, array &$errors ): array {
+		$panels = self::vList( $data, 'panels', 2, 15, $errors, self::msg( 'lbl_panels' ) );
+		$clean  = array( 'panels' => array() );
+		foreach ( $panels as $i => $p ) {
+			$where = sprintf( self::msg( 'lbl_n_panel' ), $i + 1 );
+			if ( ! is_array( $p ) ) {
+				$errors[] = sprintf( self::msg( 'panel_not_object' ), $where );
+				continue;
+			}
+			$clean['panels'][] = array(
+				'title'   => self::vString( $p, 'title', 2, 150, $errors, $where . self::msg( 'lbl_sub_title' ) ),
+				'content' => self::vString( $p, 'content', 3, 2000, $errors, $where . self::msg( 'lbl_sub_content' ) ),
+			);
+		}
+		return $clean;
+	}
+}

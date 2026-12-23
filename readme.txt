@@ -1,0 +1,108 @@
+=== AI Content Creator for H5P ===
+Contributors: lmsable
+Tags: h5p, ai, chatgpt, e-learning, quiz
+Requires at least: 6.5
+Tested up to: 7.2
+Requires PHP: 7.4
+Stable tag: 1.0.0
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Create H5P quizzes, flashcards and accordions with your own ChatGPT, Claude or other chatbot. No API key, no external calls from your site.
+
+== Description ==
+
+Writing interactive exercises by hand takes time. AI Content Creator for H5P lets you prepare them with the chatbot you already use, and turns the answer into native H5P content on your site.
+
+It works in three steps:
+
+1. **Brief**: choose a content type, enter the topic, audience, level, learning objective, content language and tone. Optionally paste source material or say that you will attach a file in the chat.
+2. **Prompt**: the plugin builds a detailed prompt. Copy it (or download it as .md) and paste it into ChatGPT, Claude, Gemini, Copilot or any other chatbot.
+3. **Create**: paste the JSON answer back. The plugin validates it, lists every problem it finds (so you can paste the list back into the chat) and creates the H5P content. You get the shortcode, a preview link and a link to the regular H5P editor, where you can refine the content (for example, add images).
+
+= Supported content types =
+
+* Multiple Choice (H5P.MultiChoice): one question with 2-5 answers and feedback; more than one correct answer switches to multiple select.
+* True/False Question (H5P.TrueFalse): one statement with feedback.
+* Fill in the Blanks (H5P.Blanks): 1-10 text blocks with gaps, alternative answers and tips.
+* Flashcards (H5P.Dialogcards): 4-50 cards with a front, a back and an optional tip.
+* Accordion (H5P.Accordion): 2-15 panels, for FAQ or topic sections.
+
+= Content language =
+
+The content can be generated in English, Polish, Czech, German, Spanish, French, Italian, Dutch, Norwegian (Bokmal), Portuguese (Brazil), Swedish or Ukrainian. Exercise buttons (such as "Check") follow the content language when the matching H5P library translations are installed. The prompt itself is written in English, Polish or Czech.
+
+= Requirements =
+
+* The official [H5P plugin](https://wordpress.org/plugins/h5p/), active.
+* The H5P content types you want to create, installed in H5P (H5P Content > Add New > Get, or H5P Content > Libraries > Upload). If a type is missing, the plugin tells you which one to install.
+* A chatbot account of your own (any provider).
+
+= Privacy =
+
+The plugin does not call any AI service or other external server, does not load external scripts or fonts and does not send any data anywhere. You copy the prompt to your chatbot yourself, so what you share with the chatbot provider is under your control and covered by that provider's terms. The plugin stores nothing except the H5P content you create, which is saved by the H5P plugin like content created in the H5P editor.
+
+= More from LMSable =
+
+This plugin is a free part of [LMSable](https://lmsable.com), where you will also find more content types, SCORM export and a course editor.
+
+== Installation ==
+
+1. Install and activate the H5P plugin.
+2. Install AI Content Creator for H5P from Plugins > Add New, or upload the plugin folder to `/wp-content/plugins/`, and activate it.
+3. Install the H5P content types you need (Multiple Choice, True/False Question, Fill in the Blanks, Dialog Cards, Accordion) from H5P Content > Add New.
+4. Open H5P Content > AI Content Creator.
+
+== Frequently Asked Questions ==
+
+= Does the plugin call an AI API? =
+
+No. The plugin never contacts an AI service and needs no API key. It builds a prompt; you paste it into your own chatbot and paste the answer back. No usage limits and no costs on the plugin side.
+
+= Which content types are supported? =
+
+Five: Multiple Choice, True/False Question, Fill in the Blanks, Dialog Cards (flashcards) and Accordion.
+
+= Which chatbots work? =
+
+Any chatbot that can follow instructions and answer with a JSON code block, for example ChatGPT, Claude, Gemini or Microsoft Copilot.
+
+= The chatbot added text around the JSON. Is that a problem? =
+
+No. The plugin ignores code fences and text before or after the JSON object.
+
+= The JSON was rejected. What now? =
+
+The plugin lists every problem, for example "too few items" or a missing field. Copy the list into the same chat and ask for a corrected JSON.
+
+= It says a library is not installed. =
+
+Install that H5P content type in H5P Content > Add New (select it and click Get), then create the content again.
+
+= Who can use the creator? =
+
+Users who can create H5P content (the H5P capability `edit_h5p_contents`). Developers can change this with the `accfh_user_can` filter.
+
+= Is it translated? =
+
+The plugin is translation-ready. A Polish translation is included.
+
+= Is this an official H5P plugin? =
+
+No. It is an independent add-on for the H5P plugin and is not affiliated with or endorsed by H5P Group. H5P is a registered trademark of H5P Group.
+
+== Screenshots ==
+
+1. Step 1: the brief and the generated prompt.
+2. Step 2: the pasted JSON answer and the created content.
+3. The created flashcards on the front end.
+
+== Changelog ==
+
+= 1.0.0 =
+* First public release: Multiple Choice, True/False Question, Fill in the Blanks, Dialog Cards and Accordion.
+
+== Upgrade Notice ==
+
+= 1.0.0 =
+First public release.

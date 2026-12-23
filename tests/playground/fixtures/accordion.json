@@ -1,0 +1,12 @@
+```json
+{
+  "schema": "h5p-ai/v1",
+  "type": "accordion",
+  "title": "FAQ: Passwords at work",
+  "panels": [
+    { "title": "How long should my password be?", "content": "<p>Use at least <strong>12 characters</strong>. A passphrase of four random words is long and easy to remember.</p>" },
+    { "title": "Can I write my password down?", "content": "<p>Not on a sticky note. Use the company <strong>password manager</strong> instead.</p><ul><li>It encrypts your passwords.</li><li>It fills them in for you.</li></ul>" },
+    { "title": "What do I do after a leak?", "content": "<p>Change the password at once, turn on two-factor authentication and report the incident to IT.</p>" }
+  ]
+}
+```

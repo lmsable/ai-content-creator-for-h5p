@@ -1,0 +1,382 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: AI Content Creator for H5P 1.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/ai-content-creator-for-h5p\n"
+"POT-Creation-Date: 2026-12-23 12:00+0000\n"
+"PO-Revision-Date: 2026-12-23 12:00+0100\n"
+"Last-Translator: LMSable\n"
+"Language-Team: Polish\n"
+"Language: pl_PL\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+"X-Domain: ai-content-creator-for-h5p\n"
+
+#. Plugin Name of the plugin
+#: ai-content-creator-for-h5p.php
+msgid "AI Content Creator for H5P"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: ai-content-creator-for-h5p.php
+msgid "https://lmsable.com"
+msgstr ""
+
+#. Description of the plugin
+#: ai-content-creator-for-h5p.php
+msgid "Create H5P content with your own ChatGPT, Claude or other chatbot: fill in a short brief, copy the prompt, paste the JSON answer back and get ready H5P content (Multiple Choice, True/False, Fill in the Blanks, Dialog Cards, Accordion)."
+msgstr "Twórz treści H5P z pomocą własnego ChatGPT, Claude lub innego czatu AI: wypełnij krótką ankietę, skopiuj prompt, wklej odpowiedź JSON i otrzymaj gotową interakcję H5P (Multiple Choice, True/False, Fill in the Blanks, Dialog Cards, Accordion)."
+
+#. Author of the plugin
+#: ai-content-creator-for-h5p.php
+msgid "LMSable"
+msgstr ""
+
+#. Author URI of the plugin
+#: ai-content-creator-for-h5p.php
+msgid "https://lmsable.com"
+msgstr ""
+
+#: includes/admin-page.php:27
+msgid "AI Content Creator"
+msgstr "Kreator treści AI"
+
+#: includes/admin-page.php:40
+msgid "Open creator"
+msgstr "Otwórz kreator"
+
+#: includes/admin-page.php:59 includes/admin-page.php:124
+msgid "Number of answers"
+msgstr "Liczba odpowiedzi"
+
+#: includes/admin-page.php:60
+msgid "Number of items (not applicable)"
+msgstr "Liczba elementów (nie dotyczy)"
+
+#: includes/admin-page.php:61
+msgid "Number of text blocks"
+msgstr "Liczba bloków tekstu"
+
+#: includes/admin-page.php:62
+msgid "Number of flashcards"
+msgstr "Liczba fiszek"
+
+#: includes/admin-page.php:63
+msgid "Number of panels"
+msgstr "Liczba paneli"
+
+#: includes/admin-page.php:80
+msgid "Connection error. Please try again."
+msgstr "Błąd połączenia. Spróbuj ponownie."
+
+#: includes/admin-page.php:81
+msgid "Unknown error."
+msgstr "Nieznany błąd."
+
+#: includes/admin-page.php:82
+msgid "Created H5P content:"
+msgstr "Utworzono treść H5P:"
+
+#: includes/admin-page.php:83
+msgid "Shortcode to insert in a post or lesson:"
+msgstr "Shortcode do wstawienia we wpisie lub lekcji:"
+
+#: includes/admin-page.php:84
+msgid "Preview"
+msgstr "Podgląd"
+
+#: includes/admin-page.php:85
+msgid "Open in H5P Editor"
+msgstr "Otwórz w edytorze H5P"
+
+#. translators: 1: minimum number, 2: maximum number
+#: includes/admin-page.php:87
+#, php-format
+msgid "Allowed: %1$d to %2$d. Leave empty for the default."
+msgstr "Dozwolone: od %1$d do %2$d. Zostaw puste, aby użyć wartości domyślnej."
+
+#: includes/admin-page.php:99 includes/ajax.php:18
+msgid "You are not allowed to create H5P content."
+msgstr "Nie masz uprawnień do tworzenia treści H5P."
+
+#: includes/admin-page.php:102 includes/ajax.php:64 includes/class-accfh-adapters.php:154
+msgid "The H5P plugin is not active."
+msgstr "Wtyczka H5P nie jest aktywna."
+
+#: includes/admin-page.php:107
+msgid "AI Content Creator for H5P"
+msgstr ""
+
+#: includes/admin-page.php:108
+msgid "Create H5P content in three steps: fill in the brief and copy the prompt, paste it into your own ChatGPT, Claude or another chatbot, then paste the JSON answer in step 2. You can refine the created content in the regular H5P editor afterwards (for example, add images)."
+msgstr "Utwórz interakcję H5P w trzech krokach: wypełnij ankietę i skopiuj prompt, wklej go do swojego ChatGPT, Claude lub innego czatu AI, a otrzymany JSON wklej w kroku 2. Utworzoną treść możesz potem dopracować w zwykłym edytorze H5P (np. dodać obrazy)."
+
+#: includes/admin-page.php:111
+msgid "Brief and prompt"
+msgstr "Ankieta i prompt"
+
+#: includes/admin-page.php:112
+msgid "We will turn your answers into a ready prompt for the chat."
+msgstr "Na podstawie odpowiedzi wygenerujemy gotowy prompt dla czatu AI."
+
+#: includes/admin-page.php:116
+msgid "Content type"
+msgstr "Typ interakcji"
+
+#: includes/admin-page.php:125
+msgid "default"
+msgstr "domyślna"
+
+#: includes/admin-page.php:129
+msgid "Topic"
+msgstr "Temat"
+
+#: includes/admin-page.php:130
+msgid "e.g. Secure passwords at work"
+msgstr "np. Bezpieczne hasła w pracy biurowej"
+
+#: includes/admin-page.php:133
+msgid "Target audience"
+msgstr "Grupa docelowa"
+
+#: includes/admin-page.php:134
+msgid "e.g. office staff, no technical knowledge"
+msgstr "np. pracownicy administracji, bez wiedzy technicznej"
+
+#: includes/admin-page.php:137
+msgid "Level"
+msgstr "Poziom"
+
+#: includes/admin-page.php:139
+msgid "- select -"
+msgstr "- wybierz -"
+
+#: includes/admin-page.php:140
+msgid "Basic"
+msgstr "podstawowy"
+
+#: includes/admin-page.php:141
+msgid "Intermediate"
+msgstr "średniozaawansowany"
+
+#: includes/admin-page.php:142
+msgid "Advanced"
+msgstr "zaawansowany"
+
+#: includes/admin-page.php:146
+msgid "Learning objective"
+msgstr "Cel dydaktyczny"
+
+#: includes/admin-page.php:147
+msgid "e.g. learner creates a strong password and recognizes weak ones"
+msgstr "np. uczestnik tworzy silne hasło i rozpoznaje słabe"
+
+#: includes/admin-page.php:150
+msgid "Content language"
+msgstr "Język treści"
+
+#: includes/admin-page.php:156
+msgid "The language of the generated content. Exercise buttons (e.g. \"Check\") follow this language too, if the matching H5P library translations are installed."
+msgstr "Język generowanej treści. Przyciski ćwiczenia (np. „Sprawdź”) również podążają za tym językiem, jeśli zainstalowane są odpowiednie tłumaczenia bibliotek H5P."
+
+#: includes/admin-page.php:159
+msgid "Tone"
+msgstr "Ton narracji"
+
+#: includes/admin-page.php:161
+msgid "Neutral"
+msgstr "Neutralny"
+
+#: includes/admin-page.php:162
+msgid "Compliance / Regulatory"
+msgstr "Compliance / regulacyjny"
+
+#: includes/admin-page.php:163
+msgid "Sales / Motivational"
+msgstr "Sprzedażowy / motywacyjny"
+
+#: includes/admin-page.php:164
+msgid "Onboarding / Friendly"
+msgstr "Onboarding / przyjazny"
+
+#: includes/admin-page.php:168
+msgid "Source material (optional)"
+msgstr "Materiał źródłowy (opcjonalnie)"
+
+#: includes/admin-page.php:170
+msgid "None - the chat writes from general knowledge of the topic"
+msgstr "Brak - czat wygeneruje treść z wiedzy ogólnej o temacie"
+
+#: includes/admin-page.php:171
+msgid "I will paste the material as text (below)"
+msgstr "Wkleję materiał jako tekst (poniżej)"
+
+#: includes/admin-page.php:172
+msgid "I will attach a file (PDF, DOCX...) directly in the chat window"
+msgstr "Załączę plik (PDF, DOCX...) bezpośrednio w oknie czatu"
+
+#: includes/admin-page.php:175
+msgid "After copying the prompt, open your chatbot, attach the file to your message (paperclip / \"Attach\") and paste the prompt. The chat reads the material from the file; nothing is uploaded to this site."
+msgstr "Po skopiowaniu promptu otwórz swój czat AI, dołącz plik do wiadomości (spinacz / „Załącz”) i wklej prompt. Czat odczyta materiał z pliku; nic nie jest wgrywane na tę stronę."
+
+#: includes/admin-page.php:177
+msgid "Source material"
+msgstr "Materiał źródłowy"
+
+#: includes/admin-page.php:178
+msgid "Paste a fragment of a procedure, notes or an article for the chat to base the content on."
+msgstr "Wklej fragment procedury, notatki lub artykułu, na którym czat ma się oprzeć."
+
+#: includes/admin-page.php:181
+msgid "Fidelity to the source"
+msgstr "Wierność źródłu"
+
+#: includes/admin-page.php:183
+msgid "Strictly per source"
+msgstr "Ściśle wg źródła"
+
+#: includes/admin-page.php:183
+msgid "Balanced"
+msgstr "Zrównoważone"
+
+#: includes/admin-page.php:183
+msgid "Free interpretation"
+msgstr "Swobodna interpretacja"
+
+#: includes/admin-page.php:184
+msgid "Matters only if you provide source material."
+msgstr "Ma znaczenie tylko wtedy, gdy podasz materiał źródłowy."
+
+#: includes/admin-page.php:189
+msgid "Generate prompt"
+msgstr "Wygeneruj prompt"
+
+#: includes/admin-page.php:194
+msgid "Prompt"
+msgstr "Prompt"
+
+#: includes/admin-page.php:197
+msgid "Copy to clipboard"
+msgstr "Kopiuj do schowka"
+
+#: includes/admin-page.php:198
+msgid "Download as .md"
+msgstr "Pobierz jako .md"
+
+#: includes/admin-page.php:199
+msgid "Copied."
+msgstr "Skopiowano."
+
+#: includes/admin-page.php:201
+msgid "Remember to attach the source document (PDF, DOCX...) to the chat conversation. Without it the chatbot cannot read the material."
+msgstr "Nie zapomnij dołączyć dokumentu źródłowego (PDF, DOCX...) do rozmowy w czacie. Bez niego czat nie odczyta materiału."
+
+#: includes/admin-page.php:202
+msgid "Paste the prompt into your chatbot, wait for the answer and copy the entire JSON block from it."
+msgstr "Wklej prompt do swojego czatu AI, poczekaj na odpowiedź i skopiuj z niej cały blok JSON."
+
+#: includes/admin-page.php:207
+msgid "Paste the JSON from the chat"
+msgstr "Wklej JSON z czatu"
+
+#: includes/admin-page.php:208
+msgid "We will validate the answer and turn it into native H5P content."
+msgstr "Sprawdzimy poprawność odpowiedzi i utworzymy z niej natywną treść H5P."
+
+#: includes/admin-page.php:209
+msgid "JSON answer"
+msgstr "Odpowiedź JSON"
+
+#: includes/admin-page.php:210
+msgid "Paste the chat answer: the entire JSON block starting with {\"schema\": \"h5p-ai/v1\", ...}"
+msgstr "Wklej tu odpowiedź czatu: cały blok JSON zaczynający się od {\"schema\": \"h5p-ai/v1\", ...}"
+
+#: includes/admin-page.php:212
+msgid "Validate and create H5P content"
+msgstr "Sprawdź i utwórz treść H5P"
+
+#: includes/ajax.php:31
+msgid "Unknown content type."
+msgstr "Nieznany typ treści."
+
+#: includes/ajax.php:52
+msgid "Please enter a topic. The prompt cannot be generated without it."
+msgstr "Podaj temat. Bez niego nie da się wygenerować promptu."
+
+#: includes/ajax.php:69
+msgid "Paste the JSON answer from the chat first."
+msgstr "Najpierw wklej odpowiedź JSON z czatu."
+
+#: includes/class-accfh-adapters.php:178
+msgid "Failed to save the H5P content."
+msgstr "Zapis treści H5P nie powiódł się."
+
+#: includes/functions.php:46
+msgid "Multiple Choice"
+msgstr "Pytanie wyboru (Multiple Choice)"
+
+#: includes/functions.php:47
+msgid "True/False Question"
+msgstr "Prawda/fałsz (True/False)"
+
+#: includes/functions.php:48
+msgid "Fill in the Blanks"
+msgstr "Uzupełnianie luk (Fill in the Blanks)"
+
+#: includes/functions.php:49
+msgid "Flashcards (Dialog Cards)"
+msgstr "Fiszki (Dialog Cards)"
+
+#: includes/functions.php:50
+msgid "Accordion"
+msgstr "Akordeon (Accordion)"
+
+#: includes/functions.php:61
+msgid "English"
+msgstr "Angielski"
+
+#: includes/functions.php:62
+msgid "Polish"
+msgstr "Polski"
+
+#: includes/functions.php:63
+msgid "Czech"
+msgstr "Czeski"
+
+#: includes/functions.php:64
+msgid "German"
+msgstr "Niemiecki"
+
+#: includes/functions.php:65
+msgid "Spanish"
+msgstr "Hiszpański"
+
+#: includes/functions.php:66
+msgid "French"
+msgstr "Francuski"
+
+#: includes/functions.php:67
+msgid "Italian"
+msgstr "Włoski"
+
+#: includes/functions.php:68
+msgid "Dutch"
+msgstr "Niderlandzki"
+
+#: includes/functions.php:69
+msgid "Norwegian (Bokmal)"
+msgstr "Norweski (bokmål)"
+
+#: includes/functions.php:70
+msgid "Portuguese (Brazil)"
+msgstr "Portugalski (Brazylia)"
+
+#: includes/functions.php:71
+msgid "Swedish"
+msgstr "Szwedzki"
+
+#: includes/functions.php:72
+msgid "Ukrainian"
+msgstr "Ukraiński"

@@ -1,0 +1,200 @@
+<?php
+/**
+ * WordPress adapters of the library ports: library registry ($wpdb on the H5P tables),
+ * HTML sanitizer (wp_kses) and content store (H5P core API).
+ *
+ * @package AiContentCreatorForH5P
+ * @license GPL-2.0-or-later
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+use LMSable\AiContentCreatorH5P\Contracts\ContentStore;
+use LMSable\AiContentCreatorH5P\Contracts\HtmlSanitizer;
+use LMSable\AiContentCreatorH5P\Contracts\LibraryRegistry;
+use LMSable\AiContentCreatorH5P\Exceptions\BuildException;
+use LMSable\AiContentCreatorH5P\LibraryRef;
+
+/**
+ * Installed H5P libraries, read from the tables of the H5P plugin.
+ */
+class ACCFH_Library_Registry implements LibraryRegistry {
+
+	/**
+	 * Request cache.
+	 *
+	 * @var array
+	 */
+	private $cache = array();
+
+	/**
+	 * Latest installed runnable version.
+	 *
+	 * @param string $machine_name Machine name.
+	 */
+	public function latestRunnable( string $machine_name ): ?LibraryRef {
+		$key = 'latest:' . $machine_name;
+		if ( ! array_key_exists( $key, $this->cache ) ) {
+			global $wpdb;
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- H5P plugin table without an API; cached per request.
+			$row                 = $wpdb->get_row(
+				$wpdb->prepare(
+					"SELECT id, name, major_version, minor_version, semantics FROM {$wpdb->prefix}h5p_libraries WHERE name = %s AND runnable = 1 ORDER BY major_version DESC, minor_version DESC LIMIT 1",
+					$machine_name
+				)
+			);
+			$this->cache[ $key ] = $row ? $this->ref( $row ) : null;
+		}
+		return $this->cache[ $key ];
+	}
+
+	/**
+	 * Exact version (runnable or not).
+	 *
+	 * @param string $machine_name  Machine name.
+	 * @param int    $major_version Major version.
+	 * @param int    $minor_version Minor version.
+	 */
+	public function exactVersion( string $machine_name, int $major_version, int $minor_version ): ?LibraryRef {
+		$key = 'exact:' . $machine_name . ' ' . $major_version . '.' . $minor_version;
+		if ( ! array_key_exists( $key, $this->cache ) ) {
+			global $wpdb;
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- H5P plugin table without an API; cached per request.
+			$row                 = $wpdb->get_row(
+				$wpdb->prepare(
+					"SELECT id, name, major_version, minor_version, semantics FROM {$wpdb->prefix}h5p_libraries WHERE name = %s AND major_version = %d AND minor_version = %d LIMIT 1",
+					$machine_name,
+					$major_version,
+					$minor_version
+				)
+			);
+			$this->cache[ $key ] = $row ? $this->ref( $row ) : null;
+		}
+		return $this->cache[ $key ];
+	}
+
+	/**
+	 * Semantics translation of a library (raw JSON) or null.
+	 *
+	 * @param LibraryRef $library       Library.
+	 * @param string     $language_code Language code.
+	 */
+	public function translationJson( LibraryRef $library, string $language_code ): ?string {
+		$key = 'tr:' . $library->id . ':' . $language_code;
+		if ( ! array_key_exists( $key, $this->cache ) ) {
+			global $wpdb;
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- H5P plugin table without an API; cached per request.
+			$json                = $wpdb->get_var(
+				$wpdb->prepare(
+					"SELECT translation FROM {$wpdb->prefix}h5p_libraries_languages WHERE library_id = %d AND language_code = %s LIMIT 1",
+					$library->id,
+					$language_code
+				)
+			);
+			$this->cache[ $key ] = $json ? (string) $json : null;
+		}
+		return $this->cache[ $key ];
+	}
+
+	/**
+	 * Row -> LibraryRef.
+	 *
+	 * @param object $row Database row.
+	 */
+	private function ref( $row ): LibraryRef {
+		return new LibraryRef( (int) $row->id, (string) $row->name, (int) $row->major_version, (int) $row->minor_version, (string) $row->semantics );
+	}
+}
+
+/**
+ * HTML of content fields limited to the h5p-ai/v1 whitelist.
+ */
+class ACCFH_Kses_Sanitizer implements HtmlSanitizer {
+
+	/**
+	 * Sanitizes HTML.
+	 *
+	 * @param string $html HTML.
+	 */
+	public function sanitize( string $html ): string {
+		$allowed = array(
+			'p'      => array(),
+			'strong' => array(),
+			'em'     => array(),
+			'ul'     => array(),
+			'ol'     => array(),
+			'li'     => array(),
+			'h2'     => array(),
+			'h3'     => array(),
+			'br'     => array(),
+		);
+		return wp_kses( $html, $allowed );
+	}
+}
+
+/**
+ * Saves content through the H5P plugin's core API.
+ */
+class ACCFH_Content_Store implements ContentStore {
+
+	/**
+	 * Saves the content and pre-filters its parameters.
+	 *
+	 * @param LibraryRef $library  Main library.
+	 * @param array      $params   Parameters.
+	 * @param string     $title    Title.
+	 * @param string     $language Content language.
+	 * @return int Content ID.
+	 * @throws BuildException When H5P is missing or saving fails.
+	 */
+	public function save( LibraryRef $library, array $params, string $title, string $language ): int {
+		if ( ! accfh_h5p_active() ) {
+			throw new BuildException( BuildException::SAVE_FAILED, __( 'The H5P plugin is not active.', 'ai-content-creator-for-h5p' ) );
+		}
+		$core  = H5P_Plugin::get_instance()->get_h5p_instance( 'core' );
+		$title = sanitize_text_field( $title );
+
+		$content_id = $core->saveContent(
+			array(
+				'title'    => $title,
+				'library'  => array(
+					'libraryId'    => $library->id,
+					'machineName'  => $library->machineName,
+					'majorVersion' => $library->majorVersion,
+					'minorVersion' => $library->minorVersion,
+				),
+				'params'   => wp_json_encode( $params, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ),
+				'disable'  => 0,
+				'metadata' => array(
+					'title'           => $title,
+					'license'         => 'U',
+					'defaultLanguage' => $language,
+				),
+			)
+		);
+		if ( ! $content_id ) {
+			throw new BuildException( BuildException::SAVE_FAILED, __( 'Failed to save the H5P content.', 'ai-content-creator-for-h5p' ) );
+		}
+
+		// Warm up the filtered parameters and slug; H5P also validates the structure here.
+		try {
+			$loaded             = $core->loadContent( $content_id );
+			$loaded['filtered'] = '';
+			$core->filterParameters( $loaded );
+		} catch ( Throwable $e ) {
+			unset( $e ); // Saved already; H5P filters the parameters on first render.
+		}
+
+		/**
+		 * Fires after the plugin created H5P content.
+		 *
+		 * @param int    $content_id   Content ID.
+		 * @param string $machine_name Main library machine name.
+		 */
+		do_action( 'accfh_content_created', (int) $content_id, $library->machineName );
+
+		return (int) $content_id;
+	}
+}

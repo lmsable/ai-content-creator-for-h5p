@@ -1,0 +1,12 @@
+# Normalize line endings in the repository
+* text=auto eol=lf
+*.png binary
+*.mo binary
+
+# Exclude from git archive (release zip)
+.gitignore export-ignore
+.gitattributes export-ignore
+README.md export-ignore
+docs/ export-ignore
+.wordpress-org/ export-ignore
+tests/ export-ignore

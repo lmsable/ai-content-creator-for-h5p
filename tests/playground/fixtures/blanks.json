@@ -1,0 +1,13 @@
+```json
+{
+  "schema": "h5p-ai/v1",
+  "type": "blanks",
+  "title": "Password basics",
+  "instruction": "Fill in the missing words.",
+  "blocks": [
+    { "text_with_blanks": "A strong password is at least *12* characters long and is never *reused* on other sites." },
+    { "text_with_blanks": "Two-factor authentication adds a second *factor*, for example a code from an *app/application* on your phone." },
+    { "text_with_blanks": "If you suspect a password leak, *change* the password immediately and tell the *IT:the team that supports your computer* department." }
+  ]
+}
+```

@@ -1,0 +1,11 @@
+```json
+{
+  "schema": "h5p-ai/v1",
+  "type": "truefalse",
+  "title": "Password managers",
+  "statement": "A password manager lets you use a different strong password for every account while remembering only one master password.",
+  "correct": true,
+  "feedback_correct": "Right - the manager stores and fills in the passwords for you.",
+  "feedback_wrong": "Not quite - that is exactly what a password manager is for."
+}
+```

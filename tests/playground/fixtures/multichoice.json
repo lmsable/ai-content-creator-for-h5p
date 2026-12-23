@@ -1,0 +1,18 @@
+Here is the exercise in the requested format:
+
+```json
+{
+  "schema": "h5p-ai/v1",
+  "type": "multichoice",
+  "title": "Choosing a strong password",
+  "question": "Which of these passwords is the strongest choice for your work account?",
+  "answers": [
+    { "text": "A passphrase of four random words, e.g. lantern-cobalt-river-mint", "correct": true, "feedback": "Correct - long random passphrases are hard to guess and easy to remember." },
+    { "text": "Your pet's name followed by the current year", "correct": false, "feedback": "Personal details and years are the first things attackers try." },
+    { "text": "P@ssw0rd!", "correct": false, "feedback": "Common substitutions are in every password-cracking dictionary." },
+    { "text": "The same password you use for your private e-mail", "correct": false, "feedback": "Reusing passwords means one leak opens several accounts." }
+  ]
+}
+```
+
+Let me know if you want another question.

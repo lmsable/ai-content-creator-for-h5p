@@ -1,0 +1,6 @@
+{
+  "schema": "h5p-ai/v1",
+  "type": "dialog-cards",
+  "title": "Too few cards",
+  "cards": [ { "front": "Only one card" } ]
+}
