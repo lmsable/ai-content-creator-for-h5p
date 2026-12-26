@@ -1,5 +1,5 @@
 === AI Content Creator for H5P ===
-Contributors: lmsable
+Contributors: kkwasniewskietechnologiepl
 Tags: h5p, ai, chatgpt, e-learning, quiz
 Requires at least: 6.5
 Tested up to: 7.2
