@@ -1,0 +1,16 @@
+{
+  "schema": "h5p-ai/v1",
+  "type": "blanks",
+  "title": "Blanks notation",
+  "blocks": [
+    {
+      "text_with_blanks": "Remember:\n* first thing\n* second thing"
+    },
+    {
+      "text_with_blanks": "2 * 3 = 6 and 4 * 5 = 20"
+    },
+    {
+      "text_with_blanks": "An empty blank *:hint* here"
+    }
+  ]
+}

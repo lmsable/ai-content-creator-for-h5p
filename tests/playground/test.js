@@ -204,6 +204,32 @@ const TYPES = {
     log('dialog-cards: heading and list render as separate paragraphs', JSON.stringify(paragraphs) === JSON.stringify(['Steps', '1. open', '2. close']), JSON.stringify(paragraphs));
   } else { log('dialog-cards with lists created', false, ''); }
 
+  // Text with braces around the JSON, two answers: the last one is used. Line breaks do not join words,
+  // answers that are tags are kept, and the byte 0x85 in "ą" is not taken for a line break.
+  await openCreator();
+  take();
+  const lastText = await create(fs.readFileSync(path.join(FIX, 'answer-with-text.txt'), 'utf8'), 'pl');
+  const lastId = createdId(lastText);
+  log('JSON in text with braces: the last answer is used', lastText.includes('Znaczniki HTML'), lastText.replace(/\s+/g, ' ').slice(0, 120));
+  const ap = lastId ? (await helper(`content=${lastId}`)).params : null;
+  log('line breaks and paragraphs of plain text kept', ap && ap.question === '<p>Którą sekcję<br>zamyka mądrą,<br>łatwą regułą?</p><p>Wskaż ją.</p>', ap ? ap.question : lastText);
+  log('<br> and </p><p> do not join words; tags as answers', ap && JSON.stringify(ap.answers.map((x) => x.text)) === JSON.stringify(['<div>pierwszą drugą</div>', '<div>&lt;p&gt;</div>', '<div>&lt;br&gt;</div>']) && ap.answers[0].tipsAndFeedback.chosenFeedback === 'Tak. To ją.', ap ? JSON.stringify(ap.answers) : '');
+  if (lastId) {
+    await page.goto(`${BASE}/accfh-tests/make-post.php?id=${lastId}`, { waitUntil: 'networkidle', timeout: 120000 });
+    const r = await rendered(TYPES.multichoice);
+    const shown = r.frame ? await r.frame.locator('.h5p-answer').allInnerTexts() : [];
+    log('tags as answers are shown on the front end', ['pierwszą drugą', '<p>', '<br>'].every((t) => shown.some((s) => s.includes(t))), JSON.stringify(shown));
+  }
+
+  // The prompt pasted instead of the answer.
+  await openCreator();
+  await page.fill('#accfh-topic', 'Topic');
+  await page.click('#accfh-gen');
+  await page.waitForSelector('#accfh-prompt-box:not([hidden])', { timeout: 30000 });
+  const pasted = await create(await page.inputValue('#accfh-prompt'));
+  log('rejected: the prompt pasted instead of the answer', /This is the prompt from step 1/.test(pasted), pasted.replace(/\s+/g, ' ').slice(0, 160));
+  take();
+
   // The brief reaches the prompt unchanged; the level is written in the prompt language.
   await openCreator();
   take();
@@ -217,6 +243,8 @@ const TYPES = {
   const briefPrompt = await page.inputValue('#accfh-prompt');
   log('brief: topic and source text kept in the prompt', briefPrompt.includes('The <h1> tag and %20') && briefPrompt.includes('if x<5 and y>3 then stop\n  <strong> is a tag'), '');
   log('brief: level in the prompt language', briefPrompt.includes('Poziom: Podstawowy'), '');
+  await page.reload({ waitUntil: 'load' });
+  log('content language kept after a reload', await page.inputValue('#accfh-lang') === 'pl', await page.inputValue('#accfh-lang'));
 
   // A double click creates the content once.
   await openCreator();
@@ -251,6 +279,8 @@ const TYPES = {
     ['missing fields', path.join(FIX, 'missing-fields.json'), /too few items/],
     ['time and unit as a blank', path.join(FIX, 'blanks-separator.json'), /\*8:30\*[\s\S]*\*km\/h\*/],
     ['"correct": "maybe"', path.join(FIX, 'truefalse-maybe.json'), /"correct" must be true or false/],
+    ['bullets, multiplication and an empty blank', path.join(FIX, 'blanks-accidental.json'), /\*first thing\*[\s\S]*\*3 = 6 and 4\*[\s\S]*\*:hint\* has no answer/],
+    ['opening hours, W/m2 and TCP/IP as blanks', path.join(FIX, 'blanks-separator-more.json'), /\*9:00-17:00\*[\s\S]*\*W\/m2\*[\s\S]*\*TCP\/IP\*/],
     ['"**" in a text with blanks', path.join(FIX, 'blanks-double-asterisk.json'), /double asterisks/],
   ];
   for (const extra of (process.env.EXTRA_REJECT || '').split(',').filter(Boolean)) {

@@ -1,0 +1,42 @@
+Here is the {title} JSON:
+{
+  "schema": "h5p-ai/v1",
+  "type": "multichoice",
+  "title": "First answer",
+  "question": "Is this the first answer?",
+  "answers": [
+    {
+      "text": "yes",
+      "correct": true
+    },
+    {
+      "text": "no",
+      "correct": false
+    }
+  ]
+}
+
+Sorry, a corrected version for {topic}:
+{
+  "schema": "h5p-ai/v1",
+  "type": "multichoice",
+  "title": "Znaczniki HTML",
+  "question": "Którą sekcję\nzamyka mądrą,\nłatwą regułą?\n\nWskaż ją.",
+  "answers": [
+    {
+      "text": "pierwszą<br>drugą",
+      "correct": true,
+      "feedback": "<p>Tak.</p><p>To ją.</p>"
+    },
+    {
+      "text": "<p>",
+      "correct": false
+    },
+    {
+      "text": "<br>",
+      "correct": false
+    }
+  ]
+}
+
+Tell me if {anything} is missing.

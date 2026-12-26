@@ -1,0 +1,16 @@
+{
+  "schema": "h5p-ai/v1",
+  "type": "blanks",
+  "title": "Blanks notation",
+  "blocks": [
+    {
+      "text_with_blanks": "Open *9:00-17:00* daily"
+    },
+    {
+      "text_with_blanks": "The load is *W/m2* here"
+    },
+    {
+      "text_with_blanks": "The *TCP/IP* protocol"
+    }
+  ]
+}

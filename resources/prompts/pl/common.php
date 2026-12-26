@@ -61,7 +61,7 @@ return [
 
 	'rule_json_only' => 'Odpowiedz WYŁĄCZNIE jednym blokiem kodu JSON. Żadnego tekstu przed ani po bloku.',
 	'rule_schema_type' => 'Pole "schema" ma zawsze wartość "h5p-ai/v1", pole "type" zawsze "%s".',
-	'rule_html_tags' => 'W polach z HTML używaj wyłącznie znaczników: <p>, <strong>, <em>, <ul>, <ol>, <li>, <h2>, <h3>, <br>.',
-	'rule_html_tags_simple' => 'Używaj wyłącznie czystego tekstu lub znaczników: <p>, <strong>, <em>, <br>. Bez list i nagłówków: H5P nie obsługuje ich w tym typie treści.',
+	'rule_html_tags' => 'W polach z HTML używaj wyłącznie znaczników: <p>, <strong>, <em>, <ul>, <ol>, <li>, <h2>, <h3>, <br>. Żeby pokazać znacznik jako tekst, na przykład w pytaniu o HTML, zapisz go encjami: &lt;p&gt;.',
+	'rule_html_tags_simple' => 'Używaj wyłącznie czystego tekstu lub znaczników: <p>, <strong>, <em>, <br>. Bez list i nagłówków: H5P nie obsługuje ich w tym typie treści. Żeby pokazać znacznik jako tekst, na przykład w pytaniu o HTML, zapisz go encjami: &lt;p&gt;.',
 	'rule_no_media' => 'Nie dodawaj obrazów, linków, multimediów ani komentarzy w JSON.',
 ];
