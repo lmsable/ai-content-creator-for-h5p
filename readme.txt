@@ -4,7 +4,7 @@ Tags: h5p, ai, chatgpt, e-learning, quiz
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -99,6 +99,13 @@ No. It is an independent add-on for the H5P plugin and is not affiliated with or
 
 == Changelog ==
 
+= 1.0.4 =
+* Words separated only by a line break or a paragraph tag no longer run together in answers, feedback and tips. Empty lines and line breaks in plain text are kept.
+* Fill in the Blanks: empty blanks, bullets and multiplication written with asterisks are reported before saving. More answers that H5P would split are reported too, for example 9:00-17:00, W/m2 or TCP/IP.
+* The JSON answer is found when the text before it contains braces. If you paste several answers, the last one is used. Pasting the prompt instead of the answer gives a clear message.
+* Questions about HTML: tags such as <p> can be used as answers and card texts.
+* The content language chosen for the prompt is kept after the page is reloaded.
+
 = 1.0.3 =
 * New name: LMSable AI Content Creator for H5P (previously AI Content Creator for H5P). The features are the same.
 * The plugin folder has a new name too. If you installed an earlier version from a ZIP file, deactivate and delete it, then install this one. Your H5P content stays.
@@ -119,6 +126,9 @@ No. It is an independent add-on for the H5P plugin and is not affiliated with or
 * First public release: Multiple Choice, True/False Question, Fill in the Blanks, Dialog Cards and Accordion.
 
 == Upgrade Notice ==
+
+= 1.0.4 =
+Fixes joined words, accidental blanks and reading the JSON answer from longer chat text.
 
 = 1.0.3 =
 New plugin name and folder. Deactivate and delete the earlier version first; your H5P content stays.

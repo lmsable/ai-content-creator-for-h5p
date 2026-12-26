@@ -27,17 +27,17 @@ final class Text {
 	 * @param string $str Text.
 	 */
 	public static function normalize( string $str ): string {
-		$text = wp_strip_all_tags( Html::encodeStrayLt( wp_check_invalid_utf8( $str ) ) );
+		$text = wp_strip_all_tags( Html::spaceBlockTags( Html::encodeStrayLt( wp_check_invalid_utf8( $str ) ) ) );
 		return trim( (string) preg_replace( '/[\r\n\t ]+/', ' ', $text ) );
 	}
 
 	/**
 	 * Content title: plain text stored raw, like the H5P editor stores it (H5P escapes titles
-	 * on output). A bare "<" (e.g. "x < 5") is kept instead of being saved as "&lt;".
+	 * on output). "<" and ">" (e.g. "x < 5") are kept instead of being saved as entities.
 	 *
 	 * @param string $str Title.
 	 */
 	public static function title( string $str ): string {
-		return str_replace( '&lt;', '<', self::normalize( $str ) );
+		return str_replace( array( '&lt;', '&gt;' ), array( '<', '>' ), self::normalize( $str ) );
 	}
 }

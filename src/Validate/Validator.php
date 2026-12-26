@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace LMSable\AiContentCreatorH5P\Validate;
 
+use LMSable\AiContentCreatorH5P\Build\Params;
 use LMSable\AiContentCreatorH5P\Exceptions\ValidationException;
 use LMSable\AiContentCreatorH5P\Support\Html;
 use LMSable\AiContentCreatorH5P\Support\Lang;
@@ -47,47 +48,90 @@ final class Validator {
 	/**
 	 * Finds the JSON object in the pasted chat answer and decodes it.
 	 *
-	 * Candidates, in order: every ```json fenced block, the first balanced {...} object,
-	 * the text from the first { to the last }, the whole text. The first candidate that is
-	 * an h5p-ai object wins; otherwise the first one that decodes at all (so the caller can
-	 * report the missing schema).
+	 * Looked up in order: ```json fenced blocks, then every {...} object in the text. The last
+	 * h5p-ai object wins, because a corrected answer comes after the first one. Without any,
+	 * the first thing that decodes is returned (so the caller can report the missing schema).
 	 *
 	 * @param string $raw Pasted text.
 	 * @return array|null Decoded object or null when nothing decodes.
 	 */
 	private static function decode( string $raw ): ?array {
-		$raw        = trim( $raw );
-		$candidates = array();
-		if ( preg_match_all( '/```(?:json)?\s*(\{.*?\})\s*```/is', $raw, $m ) ) {
-			$candidates = $m[1];
-		}
-		$start = strpos( $raw, '{' );
-		if ( false !== $start ) {
-			$balanced = self::balancedObject( $raw, $start );
-			if ( null !== $balanced ) {
-				$candidates[] = $balanced;
-			}
-			$end = strrpos( $raw, '}' );
-			if ( false !== $end && $end > $start ) {
-				$candidates[] = substr( $raw, $start, $end - $start + 1 );
-			}
-		}
-		$candidates[] = $raw;
-
+		$raw   = trim( $raw );
 		$first = null;
+		$found = null;
+		if ( preg_match_all( '/```(?:json)?\s*(\{.*?\})\s*```/is', $raw, $m ) ) {
+			foreach ( $m[1] as $candidate ) {
+				$data = json_decode( $candidate, true );
+				if ( is_array( $data ) ) {
+					$found = isset( $data['schema'] ) ? $data : $found;
+					$first = null === $first ? $data : $first;
+				}
+			}
+		}
+		if ( null === $found ) {
+			$found = self::lastObject( $raw );
+		}
+		if ( null !== $found || null !== $first ) {
+			return null !== $found ? $found : $first;
+		}
+
+		$candidates = array( $raw );
+		$start      = strpos( $raw, '{' );
+		$end        = strrpos( $raw, '}' );
+		if ( false !== $start && false !== $end && $end > $start ) {
+			array_unshift( $candidates, (string) self::balancedObject( $raw, $start ), substr( $raw, $start, $end - $start + 1 ) );
+		}
 		foreach ( $candidates as $candidate ) {
 			$data = json_decode( $candidate, true );
-			if ( ! is_array( $data ) ) {
-				continue;
-			}
-			if ( isset( $data['schema'] ) ) {
+			if ( is_array( $data ) ) {
 				return $data;
 			}
-			if ( null === $first ) {
-				$first = $data;
+		}
+		return null;
+	}
+
+	/**
+	 * The last h5p-ai object in the text. Braces that do not open a JSON object ("{title}")
+	 * are skipped.
+	 *
+	 * @param string $raw Text.
+	 * @return array|null Decoded object or null.
+	 */
+	private static function lastObject( string $raw ): ?array {
+		$found  = null;
+		$offset = 0;
+		// The limit only protects against text that consists of thousands of objects.
+		for ( $i = 0; $i < 30 && preg_match( '/\{\s*"/', $raw, $m, PREG_OFFSET_CAPTURE, $offset ); $i++ ) {
+			$start  = $m[0][1];
+			$object = self::balancedObject( $raw, $start );
+			$data   = null === $object ? null : json_decode( $object, true );
+			if ( is_array( $data ) ) {
+				$found  = isset( $data['schema'] ) ? $data : $found;
+				$offset = $start + strlen( (string) $object );
+			} else {
+				$offset = $start + 1;
 			}
 		}
-		return $first;
+		return $found;
+	}
+
+	/**
+	 * Whether the text contains the prompt from step 1, and what follows it.
+	 *
+	 * @param string $raw Pasted text.
+	 * @return string|null Text after the prompt, null when there is no prompt in it.
+	 */
+	private static function afterPrompt( string $raw ): ?string {
+		foreach ( Lang::LOCALES as $locale ) {
+			$prompt = Lang::loadPrompt( $locale, 'common' );
+			$start  = strrpos( $raw, '## ' . $prompt['example_header'] );
+			if ( false === $start || false === strpos( $raw, '## ' . $prompt['schema_header'] ) ) {
+				continue;
+			}
+			// The prompt ends with the example in a fenced block.
+			return preg_match( '/```json.*?```(.*)$/is', substr( $raw, $start ), $m ) ? $m[1] : '';
+		}
+		return null;
 	}
 
 	/**
@@ -151,7 +195,11 @@ final class Validator {
 		if ( strlen( $raw ) > self::MAX_INPUT ) {
 			throw new ValidationException( array(), self::msg( 'json_too_large' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Not output here; escaped where it is displayed.
 		}
-		$data = self::decode( $raw );
+		$answer = self::afterPrompt( $raw );
+		if ( null !== $answer && '' === trim( $answer ) ) {
+			throw new ValidationException( array(), self::msg( 'prompt_pasted' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Not output here; escaped where it is displayed.
+		}
+		$data = self::decode( null === $answer ? $raw : $answer );
 		if ( null === $data ) {
 			throw new ValidationException( array(), self::msg( 'json_parse_error' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Not output here; escaped where it is displayed.
 		}
@@ -228,6 +276,20 @@ final class Validator {
 	}
 
 	/**
+	 * Source with a field that consists only of tags taken literally (the answer "<p>").
+	 *
+	 * @param array  $data Source.
+	 * @param string $key  Key.
+	 * @return array
+	 */
+	private static function literal( array $data, string $key ): array {
+		if ( isset( $data[ $key ] ) && is_string( $data[ $key ] ) ) {
+			$data[ $key ] = Html::literalTags( $data[ $key ] );
+		}
+		return $data;
+	}
+
+	/**
 	 * List with item count limits.
 	 *
 	 * @param array    $data   Source.
@@ -290,7 +352,8 @@ final class Validator {
 	}
 
 	/**
-	 * Blank notation: at least one *answer* and paired asterisks.
+	 * Blank notation: at least one *answer*, paired asterisks and no accidental blanks.
+	 * Checks the text as it will be saved, without tags.
 	 *
 	 * @param string   $text   Text with blanks.
 	 * @param string[] $errors Collected errors.
@@ -300,6 +363,7 @@ final class Validator {
 		if ( '' === $text ) {
 			return;
 		}
+		$text = Params::blanksPlainText( $text );
 		if ( false !== strpos( $text, '**' ) ) {
 			// Markdown bold or an empty blank: H5P would render stray asterisks.
 			$errors[] = sprintf( self::msg( 'blanks_notation_double' ), $where );
@@ -310,9 +374,14 @@ final class Validator {
 		} elseif ( 0 !== substr_count( $text, '*' ) % 2 ) {
 			$errors[] = sprintf( self::msg( 'blanks_notation_unmatched' ), $where );
 		} else {
-			preg_match_all( '/\*([^*]+)\*/', $text, $m );
-			foreach ( $m[1] as $blank ) {
-				if ( self::hasSeparatorInAnswer( $blank ) ) {
+			preg_match_all( '/(\d?)\*([^*]+)\*/', $text, $m, PREG_SET_ORDER );
+			foreach ( $m as list( , $digit_before, $blank ) ) {
+				if ( preg_match( '#^[\s/]*(?::|$)#', $blank ) ) {
+					$errors[] = sprintf( self::msg( 'blanks_answer_empty' ), $where, $blank );
+				} elseif ( preg_match( '/^\s|[\r\n]/', $blank ) || ( '' !== $digit_before && preg_match( '/^\d/', $blank ) ) ) {
+					// A bullet ("* item") or a multiplication ("2 * 3", "2*3"), not a blank.
+					$errors[] = sprintf( self::msg( 'blanks_asterisk_misuse' ), $where, trim( $blank ) );
+				} elseif ( self::hasSeparatorInAnswer( $blank ) ) {
 					$errors[] = sprintf( self::msg( 'blanks_answer_separator' ), $where, $blank );
 				}
 			}
@@ -320,19 +389,21 @@ final class Validator {
 	}
 
 	/**
-	 * Whether ":" or "/" is clearly part of the answer: a time or ratio (8:30), a web address,
-	 * a fraction or date (1/2) or a unit (km/h). H5P would split such an answer, so the
+	 * Whether ":" or "/" is clearly part of the answer: a time (8:30, 9:00-17:00) or ratio, a web
+	 * address, a drive (C:\), a fraction or date (1/2), a unit (km/h, W/m2) or a fixed name (TCP/IP).
+	 * H5P reads everything after the first ":" as the hint, then splits the rest at "/", so it would split such an answer, so the
 	 * learner could never enter it correctly. Other uses are the hint and alternatives notation.
 	 *
 	 * @param string $blank Text between the asterisks.
 	 */
 	private static function hasSeparatorInAnswer( string $blank ): bool {
-		if ( preg_match( '~^\s*\d+:\d+\s*(?:[ap]\.?m\.?)?\s*(?:$|[:/])~i', $blank ) || preg_match( '~^\s*https?://~i', $blank ) ) {
+		if ( preg_match( '~^\s*\d+:\d+\s*(?:[ap]\.?m\.?)?\s*(?:$|[:/])~i', $blank ) || preg_match( '~^\s*(?:https?://|mailto:|[a-z]:\\\\)|(?<!\d)\d{1,2}:[0-5]\d(?!\d)~i', $blank ) ) {
 			return true;
 		}
 		$answers = explode( ':', $blank )[0];
 		return 1 === preg_match( '~^\s*\d+(?:/\d+)+\s*$~', $answers )
-			|| 1 === preg_match( '~(?:^|[\s\d/])(?:km|m|cm|mm|mi|kg|g|mg|l|ml|kB|MB|GB|kb|Mb|Gb)/(?:h|s|min|kg|l|ml|m2|m3|m²|m³)(?=$|[\s/])~u', $answers );
+			|| 1 === preg_match( '~^\s*(?:TCP/IP|AC/DC|CI/CD|I/O|N/A|and/or)\s*$~i', $answers )
+			|| 1 === preg_match( '~(?:^|[\s\d/])(?:km|m|cm|mm|mi|m2|m3|m²|m³|kg|g|mg|µg|l|ml|kB|MB|GB|kb|Mb|Gb|mol|mmol|J|kJ|N|kN|W|kW|kWh)/(?:h|s|min|kg|l|ml|cm2|cm3|dm3|m2|m3|cm²|cm³|dm³|m²|m³)(?=$|[\s/])~u', $answers );
 	}
 
 	/**
@@ -354,7 +425,7 @@ final class Validator {
 				$errors[] = sprintf( self::msg( 'answer_not_object' ), $where, $j + 1 );
 				continue;
 			}
-			$text = self::vString( $a, 'text', 1, 200, $errors, sprintf( self::msg( 'lbl_sub_n_answer' ), $where, $j + 1 ) );
+			$text = self::vString( self::literal( $a, 'text' ), 'text', 1, 200, $errors, sprintf( self::msg( 'lbl_sub_n_answer' ), $where, $j + 1 ) );
 			$is   = self::vBool( $a, 'correct', $errors, sprintf( self::msg( 'lbl_sub_n_answer' ), $where, $j + 1 ) );
 			if ( $is ) {
 				++$correct;
@@ -440,6 +511,7 @@ final class Validator {
 				$errors[] = sprintf( self::msg( 'card_not_object' ), $where );
 				continue;
 			}
+			$c                = self::literal( self::literal( $c, 'front' ), 'back' );
 			$clean['cards'][] = array(
 				'front' => self::vString( $c, 'front', 1, 150, $errors, $where . self::msg( 'lbl_sub_front' ) ),
 				'back'  => self::vString( $c, 'back', 1, 300, $errors, $where . self::msg( 'lbl_sub_back' ) ),
@@ -466,7 +538,7 @@ final class Validator {
 				continue;
 			}
 			$clean['panels'][] = array(
-				'title'   => self::vString( $p, 'title', 2, 150, $errors, $where . self::msg( 'lbl_sub_title' ) ),
+				'title'   => self::vString( self::literal( $p, 'title' ), 'title', 2, 150, $errors, $where . self::msg( 'lbl_sub_title' ) ),
 				'content' => self::vString( $p, 'content', 3, 2000, $errors, $where . self::msg( 'lbl_sub_content' ) ),
 			);
 		}

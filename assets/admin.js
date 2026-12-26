@@ -32,6 +32,13 @@
 	$( 'accfh-type' ).addEventListener( 'change', syncCount );
 	syncCount();
 
+	// The content is created in the language chosen here, so the choice made for the prompt must
+	// survive a page reload (for example after an expired session). It is kept in the address (#lang=de).
+	var savedLang = /^#lang=([a-z-]+)$/.exec( window.location.hash );
+	if ( savedLang && document.querySelector( '#accfh-lang option[value="' + savedLang[ 1 ] + '"]' ) ) {
+		$( 'accfh-lang' ).value = savedLang[ 1 ];
+	}
+
 	function sourceMode() {
 		var el = document.querySelector( 'input[name="accfh-source-mode"]:checked' );
 		return el ? el.value : 'none';
@@ -89,6 +96,7 @@
 
 	$( 'accfh-gen' ).addEventListener( 'click', function () {
 		var box = $( 'accfh-msg1' );
+		var lang = $( 'accfh-lang' ).value;
 		box.hidden = true;
 		post( 'accfh_prompt', {
 			type: $( 'accfh-type' ).value,
@@ -96,7 +104,7 @@
 			audience: $( 'accfh-audience' ).value,
 			level: $( 'accfh-level' ).value,
 			goal: $( 'accfh-goal' ).value,
-			lang: $( 'accfh-lang' ).value,
+			lang: lang,
 			tone: $( 'accfh-tone' ).value,
 			fidelity: $( 'accfh-fidelity' ).value,
 			count: $( 'accfh-count' ).value || 0,
@@ -109,6 +117,7 @@
 				return;
 			}
 			$( 'accfh-prompt' ).value = j.data.prompt;
+			window.history.replaceState( null, '', '#lang=' + lang );
 			$( 'accfh-prompt-box' ).hidden = false;
 			$( 'accfh-remind' ).hidden = sourceMode() !== 'file';
 			$( 'accfh-prompt' ).scrollIntoView( { behavior: 'smooth', block: 'nearest' } );

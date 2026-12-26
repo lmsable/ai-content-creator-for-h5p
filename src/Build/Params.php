@@ -27,6 +27,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Params {
 
 	/**
+	 * One or more empty lines. Not \R: without the /u flag it also matches the byte 0x85,
+	 * which is a part of letters such as "ą".
+	 */
+	private const EMPTY_LINE = '/(?>\r\n|\n|\r)\s*(?:\n|\r)/';
+
+	/**
 	 * HTML limited to the h5p-ai/v1 whitelist.
 	 *
 	 * @param string $html HTML.
@@ -45,20 +51,31 @@ final class Params {
 	}
 
 	/**
-	 * Plain text or whitelisted HTML -> safe HTML paragraph.
+	 * Plain text or whitelisted HTML -> safe HTML. In plain text an empty line starts
+	 * a new paragraph and a line break is kept.
 	 *
 	 * @param string $text Text.
 	 */
 	public static function paragraph( $text ): string {
-		$text = trim( (string) $text );
+		$text = Html::encodeStrayLt( trim( (string) $text ) );
 		if ( '' === $text ) {
 			return '';
 		}
 		if ( false === strpos( $text, '<' ) ) {
-			return '<p>' . Html::esc( $text ) . '</p>';
+			$parts = (array) preg_split( self::EMPTY_LINE, Html::esc( $text ) );
+			return '<p>' . implode( '</p><p>', array_map( array( self::class, 'lineBreaks' ), $parts ) ) . '</p>';
 		}
-		$html = self::kses( Html::encodeStrayLt( $text ) );
+		$html = self::kses( $text );
 		return preg_match( '/^\s*<(p|ul|ol|h2|h3)\b/i', $html ) ? $html : '<p>' . $html . '</p>';
+	}
+
+	/**
+	 * Line breaks of plain text as <br>.
+	 *
+	 * @param string $text Escaped text.
+	 */
+	private static function lineBreaks( string $text ): string {
+		return (string) preg_replace( '/[ \t]*(?:\r\n|\n|\r)[ \t]*/', '<br>', trim( $text ) );
 	}
 
 	/**
@@ -230,14 +247,25 @@ final class Params {
 	 * @param string $text Text with blanks.
 	 */
 	public static function blanksQuestionHtml( $text ): string {
-		$parts = preg_split( '/\R{2,}/', trim( (string) $text ) );
-		$html  = '';
-		foreach ( (array) $parts as $part ) {
-			$part = trim( Html::stripTags( Html::encodeStrayLt( (string) $part ) ) );
+		$html = '';
+		foreach ( (array) preg_split( self::EMPTY_LINE, self::blanksPlainText( $text ) ) as $part ) {
+			$part = trim( (string) $part );
 			if ( '' !== $part ) {
 				$html .= '<p>' . Html::esc( $part ) . '</p>';
 			}
 		}
 		return $html;
+	}
+
+	/**
+	 * Text with blanks without tags: paragraphs are separated by an empty line, <br> is a space.
+	 * The validator checks the *answer* notation in this form, the one that is saved.
+	 *
+	 * @param string $text Text with blanks.
+	 */
+	public static function blanksPlainText( $text ): string {
+		$text = Html::encodeStrayLt( trim( (string) $text ) );
+		$text = (string) preg_replace( '#</(?:p|ul|ol|li|h2|h3)\s*>#i', "\n\n", $text );
+		return trim( Html::stripTags( Html::spaceBlockTags( $text ) ) );
 	}
 }
