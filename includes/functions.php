@@ -43,11 +43,11 @@ function accfh_user_can() {
  */
 function accfh_type_labels() {
 	return array(
-		'multichoice'  => __( 'Multiple Choice', 'ai-content-creator-for-h5p' ),
-		'truefalse'    => __( 'True/False Question', 'ai-content-creator-for-h5p' ),
-		'blanks'       => __( 'Fill in the Blanks', 'ai-content-creator-for-h5p' ),
-		'dialog-cards' => __( 'Flashcards (Dialog Cards)', 'ai-content-creator-for-h5p' ),
-		'accordion'    => __( 'Accordion', 'ai-content-creator-for-h5p' ),
+		'multichoice'  => __( 'Multiple Choice', 'lmsable-ai-content-creator-for-h5p' ),
+		'truefalse'    => __( 'True/False Question', 'lmsable-ai-content-creator-for-h5p' ),
+		'blanks'       => __( 'Fill in the Blanks', 'lmsable-ai-content-creator-for-h5p' ),
+		'dialog-cards' => __( 'Flashcards (Dialog Cards)', 'lmsable-ai-content-creator-for-h5p' ),
+		'accordion'    => __( 'Accordion', 'lmsable-ai-content-creator-for-h5p' ),
 	);
 }
 
@@ -58,18 +58,18 @@ function accfh_type_labels() {
  */
 function accfh_content_languages() {
 	return array(
-		'en'    => __( 'English', 'ai-content-creator-for-h5p' ),
-		'pl'    => __( 'Polish', 'ai-content-creator-for-h5p' ),
-		'cs'    => __( 'Czech', 'ai-content-creator-for-h5p' ),
-		'de'    => __( 'German', 'ai-content-creator-for-h5p' ),
-		'es'    => __( 'Spanish', 'ai-content-creator-for-h5p' ),
-		'fr'    => __( 'French', 'ai-content-creator-for-h5p' ),
-		'it'    => __( 'Italian', 'ai-content-creator-for-h5p' ),
-		'nl'    => __( 'Dutch', 'ai-content-creator-for-h5p' ),
-		'nb'    => __( 'Norwegian (Bokmal)', 'ai-content-creator-for-h5p' ),
-		'pt-br' => __( 'Portuguese (Brazil)', 'ai-content-creator-for-h5p' ),
-		'sv'    => __( 'Swedish', 'ai-content-creator-for-h5p' ),
-		'uk'    => __( 'Ukrainian', 'ai-content-creator-for-h5p' ),
+		'en'    => __( 'English', 'lmsable-ai-content-creator-for-h5p' ),
+		'pl'    => __( 'Polish', 'lmsable-ai-content-creator-for-h5p' ),
+		'cs'    => __( 'Czech', 'lmsable-ai-content-creator-for-h5p' ),
+		'de'    => __( 'German', 'lmsable-ai-content-creator-for-h5p' ),
+		'es'    => __( 'Spanish', 'lmsable-ai-content-creator-for-h5p' ),
+		'fr'    => __( 'French', 'lmsable-ai-content-creator-for-h5p' ),
+		'it'    => __( 'Italian', 'lmsable-ai-content-creator-for-h5p' ),
+		'nl'    => __( 'Dutch', 'lmsable-ai-content-creator-for-h5p' ),
+		'nb'    => __( 'Norwegian (Bokmal)', 'lmsable-ai-content-creator-for-h5p' ),
+		'pt-br' => __( 'Portuguese (Brazil)', 'lmsable-ai-content-creator-for-h5p' ),
+		'sv'    => __( 'Swedish', 'lmsable-ai-content-creator-for-h5p' ),
+		'uk'    => __( 'Ukrainian', 'lmsable-ai-content-creator-for-h5p' ),
 	);
 }
 
@@ -154,12 +154,21 @@ function accfh_create_from_json( $raw, $lang ) {
 	} catch ( Throwable $e ) {
 		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Only with WP_DEBUG, so the failure can be diagnosed.
-			error_log( 'ai-content-creator-for-h5p: ' . get_class( $e ) . ': ' . $e->getMessage() );
+			error_log( 'lmsable-ai-content-creator-for-h5p: ' . get_class( $e ) . ': ' . $e->getMessage() );
 		}
-		return new WP_Error( 'unexpected', __( 'The content could not be created because of an unexpected error. Please try again; if it keeps happening, check that the H5P plugin and its content types are up to date.', 'ai-content-creator-for-h5p' ) );
+		return new WP_Error( 'unexpected', __( 'The content could not be created because of an unexpected error. Please try again; if it keeps happening, check that the H5P plugin and its content types are up to date.', 'lmsable-ai-content-creator-for-h5p' ) );
 	}
 	return array(
 		'id'    => $id,
 		'title' => $data['title'],
 	);
 }
+
+/**
+ * Loads the translations bundled in /languages.
+ */
+function accfh_load_textdomain() {
+	// phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound -- Still needed for the bundled /languages files on older WordPress: 6.5 does not load them by itself.
+	load_plugin_textdomain( 'lmsable-ai-content-creator-for-h5p', false, dirname( plugin_basename( ACCFH_FILE ) ) . '/languages' );
+}
+add_action( 'init', 'accfh_load_textdomain' );

@@ -5,7 +5,7 @@
   {
    "step": "writeFile",
    "path": "/wordpress/wp-content/accfh-playground-test.flag",
-   "data": "Test site of AI Content Creator for H5P. The helpers in /accfh-tests run only while this file exists.\n"
+   "data": "Test site of LMSable AI Content Creator for H5P. The helpers in /accfh-tests run only while this file exists.\n"
   },
   {
    "step": "defineWpConfigConsts",
@@ -37,7 +37,7 @@
   },
   {
    "step": "activatePlugin",
-   "pluginPath": "ai-content-creator-for-h5p/ai-content-creator-for-h5p.php"
+   "pluginPath": "lmsable-ai-content-creator-for-h5p/lmsable-ai-content-creator-for-h5p.php"
   },
   {
    "step": "setSiteOptions",

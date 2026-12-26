@@ -12,10 +12,10 @@ Note: a `runPHP` blueprint step that installs the libraries did not work (no out
 
 ## 2. Start Playground
 
-Test the release package, not the working tree: extract `git archive HEAD` somewhere (e.g. `../pkg/ai-content-creator-for-h5p`). In Git Bash prefix the command with `MSYS_NO_PATHCONV=1` and use Windows-style host paths (`C:/...`):
+Test the release package, not the working tree: extract `git archive HEAD` somewhere (e.g. `../pkg/lmsable-ai-content-creator-for-h5p`). In Git Bash prefix the command with `MSYS_NO_PATHCONV=1` and use Windows-style host paths (`C:/...`):
 
     npx @wp-playground/cli@latest server --php=8.3 --login --port=9410 --blueprint=./blueprint.json \
-      --mount-dir <package>/ai-content-creator-for-h5p /wordpress/wp-content/plugins/ai-content-creator-for-h5p \
+      --mount-dir <package>/lmsable-ai-content-creator-for-h5p /wordpress/wp-content/plugins/lmsable-ai-content-creator-for-h5p \
       --mount-dir <this directory> /wordpress/accfh-tests
 
 Run it once with `--php=8.3` and once with `--php=7.4` (another port). The blueprint enables `WP_DEBUG` / `WP_DEBUG_LOG`.
@@ -32,7 +32,7 @@ For each content type it generates a prompt, pastes the sample chatbot answer fr
 
 ## 4. Plugin Check
 
-Plugin Check is installed by the blueprint. Open *Tools > Plugin Check*, select *AI Content Creator for H5P* and run all categories (or `wp plugin check ai-content-creator-for-h5p`). Run it against the release package: the working tree contains dev files (`.gitattributes`, `tests/`) that are reported as not permitted but are excluded from the ZIP.
+Plugin Check is installed by the blueprint. Open *Tools > Plugin Check*, select *LMSable AI Content Creator for H5P* and run all categories (or `wp plugin check lmsable-ai-content-creator-for-h5p`). Run it against the release package: the working tree contains dev files (`.gitattributes`, `tests/`) that are reported as not permitted but are excluded from the ZIP.
 
 On Windows, do not trust the admin screen in Playground: PHP_CodeSniffer fails there (php-wasm has no file locking, `LOCK_EX`), the screen still reports "Checks complete. No errors found." and the site is left with a fatal error (missing `object-cache.php`). Run Plugin Check on a regular WordPress install or through its CLI runner instead. Its runtime checks (enqueued scripts and styles) do not run in Playground either.
 

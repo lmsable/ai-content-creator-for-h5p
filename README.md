@@ -1,4 +1,4 @@
-# AI Content Creator for H5P
+# LMSable AI Content Creator for H5P
 
 A WordPress plugin that creates H5P content with **your own** ChatGPT, Claude or other chatbot. The plugin builds a prompt from a short brief, you paste it into your chatbot, paste the JSON answer back, and the plugin validates it and saves native H5P content through the official [H5P plugin](https://wordpress.org/plugins/h5p/).
 
@@ -14,7 +14,7 @@ Supported content types: Multiple Choice, True/False Question, Fill in the Blank
 
 | Path | What it is |
 |---|---|
-| `ai-content-creator-for-h5p.php` | Plugin header, autoloader, bootstrap |
+| `lmsable-ai-content-creator-for-h5p.php` | Plugin header, autoloader, bootstrap |
 | `includes/` | WordPress layer: admin screen, AJAX handlers, adapters to the H5P plugin |
 | `src/` | Library (`LMSable\AiContentCreatorH5P`): prompt builder, validator, builders of H5P parameters |
 | `resources/prompts/{en,pl,cs}/` | Prompt texts per content type |
@@ -34,7 +34,7 @@ Every answer is one JSON object with `"schema": "h5p-ai/v1"`, a `"type"` (`multi
 ## Build a release ZIP
 
 ```sh
-git -c core.autocrlf=false archive --prefix=ai-content-creator-for-h5p/ -o ai-content-creator-for-h5p-1.0.2.zip HEAD
+git -c core.autocrlf=false archive --prefix=lmsable-ai-content-creator-for-h5p/ -o lmsable-ai-content-creator-for-h5p-1.0.3.zip HEAD
 ```
 
 `tests/`, `docs/`, `.wordpress-org/` and this file are excluded by `.gitattributes`.
