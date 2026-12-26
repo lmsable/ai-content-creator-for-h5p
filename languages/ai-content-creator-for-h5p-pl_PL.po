@@ -321,7 +321,7 @@ msgstr "Zapis treści H5P nie powiódł się."
 
 #: includes/functions.php:46
 msgid "Multiple Choice"
-msgstr "Pytanie wyboru (Multiple Choice)"
+msgstr "Test wielokrotnego wyboru (Multiple Choice)"
 
 #: includes/functions.php:47
 msgid "True/False Question"

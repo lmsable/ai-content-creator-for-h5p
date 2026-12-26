@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 return [
-	'task' => 'Przygotuj zestaw %d fiszek edukacyjnych (pytania na przodzie, odpowiedzi na tyle). Każda fiszka powinna uczyć jednego pojęcia lub rozróżnienia. Przód niech będzie krótki (pojęcie, pytanie, słowa kluczowe), tył zawiera pełną ale zwięzłą definicję z kontekstem praktycznym. Opcjonalne wskazówki pomagają przed odsłonięciem odpowiedzi.',
+	'task' => 'Przygotuj zestaw %d fiszek edukacyjnych (pytania na przodzie, odpowiedzi na tyle). Każda fiszka powinna uczyć jednego pojęcia lub rozróżnienia. Przód niech będzie krótki (pojęcie, pytanie, słowa kluczowe), tył zawiera pełną, ale zwięzłą definicję z kontekstem praktycznym. Opcjonalne wskazówki pomagają przed odsłonięciem odpowiedzi.',
 
 	'rules' => [
 		'Każda fiszka: "front" (pojęcie/pytanie, max 150 znaków), "back" (definicja/odpowiedź, max 300 znaków), "tip" (opcjonalna podpowiedź, pusty string jeśli nie potrzebna).',

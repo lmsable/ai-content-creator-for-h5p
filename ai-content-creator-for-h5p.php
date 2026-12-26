@@ -3,7 +3,7 @@
  * Plugin Name:       AI Content Creator for H5P
  * Plugin URI:        https://lmsable.com
  * Description:       Create H5P content with your own ChatGPT, Claude or other chatbot: fill in a short brief, copy the prompt, paste the JSON answer back and get ready H5P content (Multiple Choice, True/False, Fill in the Blanks, Dialog Cards, Accordion).
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Requires Plugins:  h5p
@@ -36,7 +36,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'ACCFH_VERSION', '1.0.0' );
+define( 'ACCFH_VERSION', '1.0.1' );
 define( 'ACCFH_FILE', __FILE__ );
 define( 'ACCFH_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ACCFH_URL', plugin_dir_url( __FILE__ ) );
