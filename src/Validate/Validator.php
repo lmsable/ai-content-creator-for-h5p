@@ -207,7 +207,9 @@ final class Validator {
 	 * @param bool     $required Required.
 	 */
 	private static function vString( array $data, $key, $min, $max, array &$errors, $label, $required = true ): string {
-		$val = isset( $data[ $key ] ) && is_string( $data[ $key ] ) ? trim( $data[ $key ] ) : '';
+		$val = isset( $data[ $key ] ) ? $data[ $key ] : '';
+		// Chatbots write numeric answers without quotes ("text": 42).
+		$val = is_string( $val ) || is_int( $val ) || is_float( $val ) ? trim( (string) $val ) : '';
 		$len = mb_strlen( Html::visibleText( $val ) );
 		if ( '' === $val ) {
 			if ( $required ) {
@@ -307,7 +309,30 @@ final class Validator {
 			$errors[] = sprintf( self::msg( 'blanks_notation_missing' ), $where );
 		} elseif ( 0 !== substr_count( $text, '*' ) % 2 ) {
 			$errors[] = sprintf( self::msg( 'blanks_notation_unmatched' ), $where );
+		} else {
+			preg_match_all( '/\*([^*]+)\*/', $text, $m );
+			foreach ( $m[1] as $blank ) {
+				if ( self::hasSeparatorInAnswer( $blank ) ) {
+					$errors[] = sprintf( self::msg( 'blanks_answer_separator' ), $where, $blank );
+				}
+			}
 		}
+	}
+
+	/**
+	 * Whether ":" or "/" is clearly part of the answer: a time or ratio (8:30), a web address,
+	 * a fraction or date (1/2) or a unit (km/h). H5P would split such an answer, so the
+	 * learner could never enter it correctly. Other uses are the hint and alternatives notation.
+	 *
+	 * @param string $blank Text between the asterisks.
+	 */
+	private static function hasSeparatorInAnswer( string $blank ): bool {
+		if ( preg_match( '~^\s*\d+:\d+\s*(?:[ap]\.?m\.?)?\s*(?:$|[:/])~i', $blank ) || preg_match( '~^\s*https?://~i', $blank ) ) {
+			return true;
+		}
+		$answers = explode( ':', $blank )[0];
+		return 1 === preg_match( '~^\s*\d+(?:/\d+)+\s*$~', $answers )
+			|| 1 === preg_match( '~(?:^|[\s\d/])(?:km|m|cm|mm|mi|kg|g|mg|l|ml|kB|MB|GB|kb|Mb|Gb)/(?:h|s|min|kg|l|ml|m2|m3|m²|m³)(?=$|[\s/])~u', $answers );
 	}
 
 	/**

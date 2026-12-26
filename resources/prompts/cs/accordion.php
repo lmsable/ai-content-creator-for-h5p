@@ -19,8 +19,7 @@ return [
 		'Začni nejčastější otázkou, skončí panelem shrnujícím klíčové zásady.',
 	],
 
-	'schema' => <<<'JSON'
-{
+	'schema' => '{
   "schema": "h5p-ai/v1",
   "type": "accordion",
   "title": "Nadpis akordeonů (max. 150 znaků)",
@@ -28,11 +27,9 @@ return [
     { "title": "Nadpis sekce (max. 150 znaků)", "content": "<p>Obsah sekce v HTML, max. 2000 znaků.</p>" },
     { "title": "Druhá sekce", "content": "<p>Podrobné vysvětlení.</p><ul><li>bod 1</li><li>bod 2</li></ul>" }
   ]
-}
-JSON,
+}',
 
-	'example' => <<<'JSON'
-{
+	'example' => '{
   "schema": "h5p-ai/v1",
   "type": "accordion",
   "title": "Často kladené otázky: Bezpečná práce na dálku",
@@ -54,6 +51,5 @@ JSON,
       "content": "<p>Okamžitě změň heslo, zapni dvoustupňové ověřování a upozorni správce.</p><p>Také zkontroluj historii přihlášení — správce může odhlásit a zablokovat podezřelé relace.</p>"
     }
   ]
-}
-JSON,
+}',
 ];

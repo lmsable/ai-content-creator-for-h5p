@@ -67,6 +67,9 @@ return [
 	'ctx_topic' => 'Topic: ',
 	'ctx_audience' => 'Target audience: ',
 	'ctx_level' => 'Level: ',
+	'level_basic' => 'Basic',
+	'level_intermediate' => 'Intermediate',
+	'level_advanced' => 'Advanced',
 	'ctx_goal' => 'Learning objective: ',
 	'ctx_tone' => 'Tone of voice: ',
 
@@ -82,5 +85,6 @@ return [
 	'rule_json_only' => 'Respond ONLY with a single JSON code block. No text before or after the block.',
 	'rule_schema_type' => 'The "schema" field must always be "h5p-ai/v1", the "type" field must always be "%s".',
 	'rule_html_tags' => 'In fields with HTML, use only these tags: <p>, <strong>, <em>, <ul>, <ol>, <li>, <h2>, <h3>, <br>.',
+	'rule_html_tags_simple' => 'Use only plain text or these tags: <p>, <strong>, <em>, <br>. No lists and no headings: H5P does not support them in this content type.',
 	'rule_no_media' => 'Do not add images, links, media, or comments in the JSON.',
 ];

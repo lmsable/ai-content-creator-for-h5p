@@ -19,8 +19,7 @@ return [
 		'Stwierdzenie ma być jednoznaczne - bez „zwykle", „czasami" i podwójnych przeczeń.',
 	],
 
-	'schema' => <<<'JSON'
-{
+	'schema' => '{
   "schema": "h5p-ai/v1",
   "type": "truefalse",
   "title": "Tytuł ćwiczenia (maks. 150 znaków)",
@@ -28,11 +27,9 @@ return [
   "correct": true,
   "feedback_correct": "Komentarz przy poprawnej odpowiedzi (opcjonalny)",
   "feedback_wrong": "Komentarz przy błędnej odpowiedzi (opcjonalny)"
-}
-JSON,
+}',
 
-	'example' => <<<'JSON'
-{
+	'example' => '{
   "schema": "h5p-ai/v1",
   "type": "truefalse",
   "title": "Hasła w pracy zdalnej",
@@ -40,6 +37,5 @@ JSON,
   "correct": true,
   "feedback_correct": "Tak - menedżer haseł pozwala mieć inne, silne hasło do każdego systemu.",
   "feedback_wrong": "Jedno wspólne hasło oznacza, że wyciek z jednego serwisu otwiera wszystkie pozostałe."
-}
-JSON,
+}',
 ];

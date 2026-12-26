@@ -105,7 +105,7 @@ final class PromptBuilder {
 	 * Builds the prompt.
 	 *
 	 * @param string $type  Type slug (one of Types::all()).
-	 * @param array  $brief Brief: topic, audience?, level?, goal?, lang, tone, fidelity, count,
+	 * @param array  $brief Brief: topic, audience?, level? (basic, intermediate, advanced), goal?, lang, tone, fidelity, count,
 	 *                      source_mode, source_text, prompt_locale.
 	 */
 	public static function build( string $type, array $brief ): string {
@@ -133,7 +133,8 @@ final class PromptBuilder {
 			$ctx[] = self::common( $locale, 'ctx_audience' ) . $brief['audience'];
 		}
 		if ( ! empty( $brief['level'] ) ) {
-			$ctx[] = self::common( $locale, 'ctx_level' ) . $brief['level'];
+			$level = self::common( $locale, 'level_' . $brief['level'] );
+			$ctx[] = self::common( $locale, 'ctx_level' ) . ( '' !== $level ? $level : $brief['level'] );
 		}
 		if ( ! empty( $brief['goal'] ) ) {
 			$ctx[] = self::common( $locale, 'ctx_goal' ) . $brief['goal'];
@@ -146,7 +147,8 @@ final class PromptBuilder {
 				sprintf( self::common( $locale, 'rule_schema_type' ), $type ),
 				self::langRule( $lang, $locale ),
 				$tone[1],
-				self::common( $locale, 'rule_html_tags' ),
+				// Only the accordion's text field keeps lists and headings (see the H5P semantics).
+				self::common( $locale, 'accordion' === $type ? 'rule_html_tags' : 'rule_html_tags_simple' ),
 				self::common( $locale, 'rule_no_media' ),
 			),
 			isset( $spec['rules'] ) ? (array) $spec['rules'] : array()

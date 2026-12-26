@@ -21,8 +21,7 @@ return [
 		'No duplicate concepts — each card teaches something different.',
 	],
 
-	'schema' => <<<'JSON'
-{
+	'schema' => '{
   "schema": "h5p-ai/v1",
   "type": "dialog-cards",
   "title": "Flashcard title (max. 150 characters)",
@@ -30,23 +29,20 @@ return [
   "cards": [
     { "front": "Question or concept (max. 150 characters)", "back": "Answer or definition (max. 300 characters)", "tip": "Optional hint (empty string if none)" }
   ]
-}
-JSON,
+}',
 
-	'example' => <<<'JSON'
-{
+	'example' => '{
   "schema": "h5p-ai/v1",
   "type": "dialog-cards",
   "title": "GDPR — concepts in business practice",
   "description": "Flashcards teach recognizing key GDPR terms in real office scenarios.",
   "cards": [
     { "front": "Data controller", "back": "The person or organization that decides the purposes and methods of personal data processing. In a company, usually the company itself (employer).", "tip": "Think: who has decision-making power?" },
-    { "front": "Data processor", "back": "A person acting on the controller's instructions and processing data (e.g., HR, accounting, IT). Does not make independent data decisions.", "tip": "Think: who executes on command?" },
+    { "front": "Data processor", "back": "A person acting on the controller\'s instructions and processing data (e.g., HR, accounting, IT). Does not make independent data decisions.", "tip": "Think: who executes on command?" },
     { "front": "Personal data", "back": "Any information about an identified or identifiable natural person. E.g., name, national ID, email, IP, photo, even nickname.", "tip": "Think: can you identify the person?" },
     { "front": "Consent", "back": "A voluntary, explicit, and informed statement of will by the data subject. Must be clearly given — a pre-checked checkbox is not enough.", "tip": "Think: did the person have a real choice?" },
     { "front": "Right to be forgotten", "back": "Right to have personal data erased. The controller must delete data on request, unless laws require retention (e.g., tax documents for 5 years).", "tip": "Think: is there a legal reason to keep the data?" },
     { "front": "Data breach", "back": "An incident causing destruction, loss, alteration, or disclosure of personal data. Serious breaches must be reported to the DPA within 72 hours of discovery.", "tip": "Think: who must be notified and in how long?" }
   ]
-}
-JSON,
+}',
 ];

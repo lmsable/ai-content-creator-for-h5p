@@ -19,8 +19,7 @@ return [
 		'Tvrzení má být jednoznačné — bez „obvykle", „někdy" a dvojitých zápořů.',
 	],
 
-	'schema' => <<<'JSON'
-{
+	'schema' => '{
   "schema": "h5p-ai/v1",
   "type": "truefalse",
   "title": "Nadpis cvičení (max. 150 znaků)",
@@ -28,11 +27,9 @@ return [
   "correct": true,
   "feedback_correct": "Komentář ke správné odpovědi (volitelný)",
   "feedback_wrong": "Komentář k chybné odpovědi (volitelný)"
-}
-JSON,
+}',
 
-	'example' => <<<'JSON'
-{
+	'example' => '{
   "schema": "h5p-ai/v1",
   "type": "truefalse",
   "title": "Hesla v práci na dálku",
@@ -40,6 +37,5 @@ JSON,
   "correct": true,
   "feedback_correct": "Ano — správce hesel ti umožní mít jiné, silné heslo na každý systém.",
   "feedback_wrong": "Jedno sdílené heslo znamená, že porušení jednoho servisu otvírá všechny zbývající."
-}
-JSON,
+}',
 ];

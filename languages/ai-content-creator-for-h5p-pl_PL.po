@@ -21,7 +21,7 @@ msgstr ""
 
 #. Plugin URI of the plugin
 #: ai-content-creator-for-h5p.php
-msgid "https://lmsable.com"
+msgid "https://lmsable.com/h5p-wordpress-plugin"
 msgstr ""
 
 #. Description of the plugin

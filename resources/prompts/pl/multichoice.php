@@ -20,8 +20,7 @@ return [
 		'Tekst odpowiedzi maks. 200 znaków, feedback zwięzły (1-2 zdania).',
 	],
 
-	'schema' => <<<'JSON'
-{
+	'schema' => '{
   "schema": "h5p-ai/v1",
   "type": "multichoice",
   "title": "Tytuł ćwiczenia (maks. 150 znaków)",
@@ -30,11 +29,9 @@ return [
     { "text": "Odpowiedź poprawna", "correct": true, "feedback": "Komentarz po wybraniu (opcjonalny)" },
     { "text": "Odpowiedź błędna", "correct": false, "feedback": "Dlaczego to błąd (opcjonalnie)" }
   ]
-}
-JSON,
+}',
 
-	'example' => <<<'JSON'
-{
+	'example' => '{
   "schema": "h5p-ai/v1",
   "type": "multichoice",
   "title": "Reakcja na podejrzany e-mail",
@@ -45,6 +42,5 @@ JSON,
     { "text": "Odpowiadam nadawcy z pytaniem, czy wiadomość jest prawdziwa.", "correct": false, "feedback": "Odpowiadasz przestępcy - potwierdzi, że wiadomość jest „prawdziwa”." },
     { "text": "Usuwam wiadomość i nikomu o niej nie mówię.", "correct": false, "feedback": "Bez zgłoszenia inni pracownicy mogą dać się złapać na tę samą wiadomość." }
   ]
-}
-JSON,
+}',
 ];

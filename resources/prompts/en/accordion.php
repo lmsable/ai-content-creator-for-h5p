@@ -19,8 +19,7 @@ return [
 		'Start with the most frequently asked question, end with a panel summarizing key principles.',
 	],
 
-	'schema' => <<<'JSON'
-{
+	'schema' => '{
   "schema": "h5p-ai/v1",
   "type": "accordion",
   "title": "Accordion title (max. 150 characters)",
@@ -28,11 +27,9 @@ return [
     { "title": "Section heading (max. 150 characters)", "content": "<p>Section content in HTML, max. 2000 characters.</p>" },
     { "title": "Second section", "content": "<p>Detailed explanation.</p><ul><li>point 1</li><li>point 2</li></ul>" }
   ]
-}
-JSON,
+}',
 
-	'example' => <<<'JSON'
-{
+	'example' => '{
   "schema": "h5p-ai/v1",
   "type": "accordion",
   "title": "FAQ: Secure remote work",
@@ -54,6 +51,5 @@ JSON,
       "content": "<p>Immediately change your password, enable two-factor authentication, and notify the administrator.</p><p>Also check your login history — the administrator can logout and block suspicious sessions.</p>"
     }
   ]
-}
-JSON,
+}',
 ];

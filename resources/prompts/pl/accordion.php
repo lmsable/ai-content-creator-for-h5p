@@ -19,8 +19,7 @@ return [
 		'Zacznij od najczęściej zadawanego pytania, zakończ panelem podsumowującym najważniejsze zasady.',
 	],
 
-	'schema' => <<<'JSON'
-{
+	'schema' => '{
   "schema": "h5p-ai/v1",
   "type": "accordion",
   "title": "Tytuł akordeonów (maks. 150 znaków)",
@@ -28,11 +27,9 @@ return [
     { "title": "Nagłówek sekcji (maks. 150 znaków)", "content": "<p>Treść sekcji w HTML, maks. 2000 znaków.</p>" },
     { "title": "Druga sekcja", "content": "<p>Szczegółowe wyjaśnienie.</p><ul><li>punkt 1</li><li>punkt 2</li></ul>" }
   ]
-}
-JSON,
+}',
 
-	'example' => <<<'JSON'
-{
+	'example' => '{
   "schema": "h5p-ai/v1",
   "type": "accordion",
   "title": "FAQ: Bezpieczna praca zdalna",
@@ -54,6 +51,5 @@ JSON,
       "content": "<p>Natychmiast zmień hasło, włącz weryfikację dwuetapową i powiadom administratora.</p><p>Sprawdź też historię logowań na koncie - podejrzane sesje administrator może wylogować i zablokować.</p>"
     }
   ]
-}
-JSON,
+}',
 ];

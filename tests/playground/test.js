@@ -183,11 +183,73 @@ const TYPES = {
   await helper('lib=H5P.TrueFalse&restricted=0');
   take();
 
+  // Lists in fields where H5P allows none become paragraphs; "%20" and numeric answers are kept.
+  await openCreator();
+  take();
+  const listText = await create(fs.readFileSync(path.join(FIX, 'multichoice-lists.json'), 'utf8'), 'en');
+  const listId = createdId(listText);
+  log('title with "%20" kept', listText.includes('Encoding %20 in URLs'), listText.replace(/\s+/g, ' ').slice(0, 120));
+  const lp = listId ? (await helper(`content=${listId}`)).params : null;
+  log('multichoice: list in the question saved as paragraphs', lp && lp.question === '<p>Which one is right?</p><p>• first hint</p><p>• second hint</p>', lp ? lp.question : listText);
+  log('multichoice: "%20" and numeric answer saved', lp && /A space is %20/.test(lp.answers[0].text) && /42/.test(lp.answers[1].text), lp ? JSON.stringify(lp.answers.map((x) => x.text)) : '');
+  await openCreator();
+  const cardsId = createdId(await create(fs.readFileSync(path.join(FIX, 'dialog-cards-lists.json'), 'utf8'), 'en'));
+  if (cardsId) {
+    await page.goto(`${BASE}/accfh-tests/make-post.php?id=${cardsId}`, { waitUntil: 'networkidle', timeout: 120000 });
+    const r = await rendered(TYPES['dialog-cards']);
+    await r.frame.locator('.h5p-dialogcards-turn').first().click();
+    const back = r.frame.locator('.h5p-dialogcards-card-text-area').first();
+    await r.frame.waitForFunction(() => /Steps/.test(document.querySelector('.h5p-dialogcards-card-text-area').textContent), null, { timeout: 10000 }).catch(() => {});
+    const paragraphs = await back.locator('p').allInnerTexts();
+    log('dialog-cards: heading and list render as separate paragraphs', JSON.stringify(paragraphs) === JSON.stringify(['Steps', '1. open', '2. close']), JSON.stringify(paragraphs));
+  } else { log('dialog-cards with lists created', false, ''); }
+
+  // The brief reaches the prompt unchanged; the level is written in the prompt language.
+  await openCreator();
+  take();
+  await page.fill('#accfh-topic', 'The <h1> tag and %20');
+  await page.selectOption('#accfh-level', 'basic');
+  await page.selectOption('#accfh-lang', 'pl');
+  await page.check('input[name="accfh-source-mode"][value="text"]');
+  await page.fill('#accfh-source', 'if x<5 and y>3 then stop\n  <strong> is a tag');
+  await page.click('#accfh-gen');
+  await page.waitForSelector('#accfh-prompt-box:not([hidden])', { timeout: 30000 });
+  const briefPrompt = await page.inputValue('#accfh-prompt');
+  log('brief: topic and source text kept in the prompt', briefPrompt.includes('The <h1> tag and %20') && briefPrompt.includes('if x<5 and y>3 then stop\n  <strong> is a tag'), '');
+  log('brief: level in the prompt language', briefPrompt.includes('Poziom: Podstawowy'), '');
+
+  // A double click creates the content once.
+  await openCreator();
+  let createRequests = 0;
+  const countCreate = (r) => { if (/accfh_create/.test(r.postData() || '')) { createRequests++; } };
+  page.on('request', countCreate);
+  await page.fill('#accfh-payload', fs.readFileSync(path.join(FIX, 'truefalse.json'), 'utf8'));
+  await page.dblclick('#accfh-create');
+  await page.waitForSelector('#accfh-result .accfh-ok', { timeout: 60000 });
+  page.off('request', countCreate);
+  log('double click sends one create request', createRequests === 1, 'requests=' + createRequests);
+  log('create button works again after the answer', await page.locator('#accfh-create').isEnabled(), '');
+
+  // Logged out in another tab: admin-ajax.php answers "0".
+  const octx = await browser.newContext({ storageState: await ctx.storageState() });
+  const op = await octx.newPage();
+  await op.goto(`${BASE}/wp-admin/admin.php?page=accfh-creator`, { waitUntil: 'networkidle', timeout: 120000 });
+  await octx.clearCookies();
+  await octx.addCookies([{ name: 'playground_auto_login_already_happened', value: '1', url: BASE }]);
+  await op.fill('#accfh-topic', 'Topic');
+  await op.click('#accfh-gen');
+  await op.waitForSelector('#accfh-msg1:not([hidden])', { timeout: 30000 });
+  const outText = await op.locator('#accfh-msg1').innerText();
+  log('logged out: clear message', /session has expired/.test(outText), outText);
+  await octx.close();
+  take();
+
   // Payloads that must be rejected with a clear message.
   const rejects = [
     ['invalid JSON', path.join(FIX, 'invalid.json'), /Failed to parse JSON/],
     ['unsupported type', path.join(FIX, 'unsupported-type.json'), /must be one of: multichoice, truefalse, blanks, dialog-cards, accordion/],
     ['missing fields', path.join(FIX, 'missing-fields.json'), /too few items/],
+    ['time and unit as a blank', path.join(FIX, 'blanks-separator.json'), /\*8:30\*[\s\S]*\*km\/h\*/],
     ['"correct": "maybe"', path.join(FIX, 'truefalse-maybe.json'), /"correct" must be true or false/],
     ['"**" in a text with blanks', path.join(FIX, 'blanks-double-asterisk.json'), /double asterisks/],
   ];

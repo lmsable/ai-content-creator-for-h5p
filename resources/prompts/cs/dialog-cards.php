@@ -21,8 +21,7 @@ return [
 		'Žádné duplikáty konceptů — každá kartička učí něco jiného.',
 	],
 
-	'schema' => <<<'JSON'
-{
+	'schema' => '{
   "schema": "h5p-ai/v1",
   "type": "dialog-cards",
   "title": "Nadpis kartiček (max. 150 znaků)",
@@ -30,11 +29,9 @@ return [
   "cards": [
     { "front": "Otázka nebo koncept (max. 150 znaků)", "back": "Odpověď nebo definice (max. 300 znaků)", "tip": "Volitelný tip (prázdný řetězec pokud není)" }
   ]
-}
-JSON,
+}',
 
-	'example' => <<<'JSON'
-{
+	'example' => '{
   "schema": "h5p-ai/v1",
   "type": "dialog-cards",
   "title": "GDPR — pojmy v kancelářské praxi",
@@ -47,6 +44,5 @@ JSON,
     { "front": "Právo být zapomenuto", "back": "Právo na smazání osobních údajů. Správce musí smazat údaje na žádost, pokud zákony nevyžadují jejich uchovávání (např. daňové doklady 5 let).", "tip": "Myšlenka: existuje právní důvod k uchování?" },
     { "front": "Porušení ochrany dat", "back": "Incident vedoucí ke zničení, ztrátě, změně nebo zveřejnění osobních údajů. Vážné porušení se hlásí úřadu do 72 hodin od zjištění.", "tip": "Myšlenka: koho informovat a v jakém čase?" }
   ]
-}
-JSON,
+}',
 ];

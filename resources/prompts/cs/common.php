@@ -44,6 +44,9 @@ return [
 	'ctx_topic' => 'Téma: ',
 	'ctx_audience' => 'Cílová skupina: ',
 	'ctx_level' => 'Úroveň: ',
+	'level_basic' => 'Základní',
+	'level_intermediate' => 'Středně pokročilá',
+	'level_advanced' => 'Pokročilá',
 	'ctx_goal' => 'Cíl vzdělávání: ',
 	'ctx_tone' => 'Tón hlasu: ',
 
@@ -59,5 +62,6 @@ return [
 	'rule_json_only' => 'Odpověz POUZE jedním blokem kódu JSON. Žádný text před nebo za blokem.',
 	'rule_schema_type' => 'Pole „schema" musí být vždy „h5p-ai/v1", pole „type" vždy „%s".',
 	'rule_html_tags' => 'V polích s HTML používej pouze tyto značky: <p>, <strong>, <em>, <ul>, <ol>, <li>, <h2>, <h3>, <br>.',
+	'rule_html_tags_simple' => 'Používej pouze čistý text nebo tyto značky: <p>, <strong>, <em>, <br>. Žádné seznamy ani nadpisy: H5P je v tomto typu obsahu nepodporuje.',
 	'rule_no_media' => 'Nepřidávej obrázky, odkazy, multimédia ani komentáře v JSON.',
 ];

@@ -20,8 +20,7 @@ return [
 		'Text odpovědi max. 200 znaků, zpětná vazba stručná (1-2 věty).',
 	],
 
-	'schema' => <<<'JSON'
-{
+	'schema' => '{
   "schema": "h5p-ai/v1",
   "type": "multichoice",
   "title": "Nadpis cvičení (max. 150 znaků)",
@@ -30,11 +29,9 @@ return [
     { "text": "Správná odpověď", "correct": true, "feedback": "Zpráva při výběru (volitelný)" },
     { "text": "Nesprávná odpověď", "correct": false, "feedback": "Proč je to špatně (volitelně)" }
   ]
-}
-JSON,
+}',
 
-	'example' => <<<'JSON'
-{
+	'example' => '{
   "schema": "h5p-ai/v1",
   "type": "multichoice",
   "title": "Odpověď na podezřelý e-mail",
@@ -45,6 +42,5 @@ JSON,
     { "text": "Odpovím odesílateli, zda je zpráva skutečná.", "correct": false, "feedback": "Odpovídáš útočníkovi — potvrdí, že je zpráva „skutečná”." },
     { "text": "Zmažu zprávu a nikomu o ní neřeknu.", "correct": false, "feedback": "Bez nahlášení se ostatní zaměstnanci mohou na stejný podvod chytit." }
   ]
-}
-JSON,
+}',
 ];

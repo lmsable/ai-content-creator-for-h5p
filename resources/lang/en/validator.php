@@ -23,6 +23,7 @@ return array(
 	'blanks_notation_missing' => '%s: text with blanks does not contain any blank in *answer* notation.',
 	'blanks_notation_unmatched' => '%s: unmatched asterisks — each blank must have an opening and closing asterisk.',
 	'blanks_notation_double' => '%s: double asterisks (**) are not allowed — use asterisks only to mark blanks: *answer*.',
+	'blanks_answer_separator' => '%s: the blank *%s* could never be answered correctly - inside a blank ":" starts a hint and "/" separates alternative answers. Write the answer without these characters or blank a different word.',
 	'answer_not_object' => '%s: answer %d must be an object {"text": ..., "correct": ...}.',
 	'no_correct_answer' => '%s: no answer has "correct": true.',
 	'card_not_object' => '%s: must be an object {"front": ..., "back": ...}.',
