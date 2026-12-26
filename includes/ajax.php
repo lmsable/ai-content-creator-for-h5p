@@ -43,20 +43,26 @@ function accfh_ajax_prompt() {
 	$tone = isset( $_POST['tone'] ) ? sanitize_key( wp_unslash( $_POST['tone'] ) ) : 'neutral';
 	$mode = isset( $_POST['source_mode'] ) ? sanitize_key( wp_unslash( $_POST['source_mode'] ) ) : '';
 
+	$level = isset( $_POST['level'] ) ? sanitize_key( wp_unslash( $_POST['level'] ) ) : '';
+
+	// Free text goes only into the prompt, returned as JSON and shown in a textarea. sanitize_text_field()
+	// would delete "<h1>" or "%20" from it, so accfh_clean_prompt_text() cleans it instead.
+	// phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 	$brief = array(
-		'topic'         => isset( $_POST['topic'] ) ? sanitize_text_field( wp_unslash( $_POST['topic'] ) ) : '',
-		'audience'      => isset( $_POST['audience'] ) ? sanitize_text_field( wp_unslash( $_POST['audience'] ) ) : '',
-		'level'         => isset( $_POST['level'] ) ? sanitize_text_field( wp_unslash( $_POST['level'] ) ) : '',
-		'goal'          => isset( $_POST['goal'] ) ? sanitize_text_field( wp_unslash( $_POST['goal'] ) ) : '',
+		'topic'         => isset( $_POST['topic'] ) ? accfh_clean_prompt_text( wp_unslash( $_POST['topic'] ) ) : '',
+		'audience'      => isset( $_POST['audience'] ) ? accfh_clean_prompt_text( wp_unslash( $_POST['audience'] ) ) : '',
+		'level'         => in_array( $level, array( 'basic', 'intermediate', 'advanced' ), true ) ? $level : '',
+		'goal'          => isset( $_POST['goal'] ) ? accfh_clean_prompt_text( wp_unslash( $_POST['goal'] ) ) : '',
 		'lang'          => $lang,
 		'tone'          => in_array( $tone, array( 'neutral', 'compliance', 'sales', 'onboarding' ), true ) ? $tone : 'neutral',
 		'fidelity'      => isset( $_POST['fidelity'] ) ? max( 1, min( 5, absint( $_POST['fidelity'] ) ) ) : 3,
 		'count'         => isset( $_POST['count'] ) ? absint( $_POST['count'] ) : 0,
-		'source_text'   => isset( $_POST['source_text'] ) ? sanitize_textarea_field( wp_unslash( $_POST['source_text'] ) ) : '',
+		'source_text'   => isset( $_POST['source_text'] ) ? accfh_clean_prompt_text( wp_unslash( $_POST['source_text'] ), true ) : '',
 		'source_mode'   => in_array( $mode, array( 'none', 'text', 'file' ), true ) ? $mode : '',
 		// Prompt in the content language when a prompt catalog exists for it, else in the UI language.
 		'prompt_locale' => in_array( $lang, array( 'en', 'pl', 'cs' ), true ) ? $lang : accfh_ui_locale(),
 	);
+	// phpcs:enable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 	if ( '' === $brief['topic'] ) {
 		wp_send_json_error( array( 'message' => __( 'Please enter a topic. The prompt cannot be generated without it.', 'ai-content-creator-for-h5p' ) ), 400 );
 	}

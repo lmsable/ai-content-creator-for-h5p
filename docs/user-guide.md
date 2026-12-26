@@ -45,6 +45,8 @@ The created content is regular H5P content. Open it in the H5P editor to add ima
 
 In *Fill in the Blanks*, a gap is written as `*answer*`. Alternatives are separated by a slash (`*app/application*`) and a tip follows a colon (`*IT:the team that supports your computer*`).
 
+Because of this notation the answer itself cannot contain a colon or a slash. A time (`*8:30*`), a unit (`*km/h*`), a fraction (`*1/2*`) or a web address is rejected with a message: write it in words or make a gap on another word.
+
 ## Privacy
 
 The plugin sends nothing anywhere. What you paste into your chatbot is shared with that chatbot's provider under its terms, so do not paste confidential material you are not allowed to share.

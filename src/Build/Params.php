@@ -62,25 +62,72 @@ final class Params {
 	}
 
 	/**
-	 * Like paragraph(), centered (dialog cards).
+	 * Like paragraph(), for question fields: H5P allows headings there, but not lists.
+	 *
+	 * @param string $text Text.
+	 */
+	public static function questionHtml( $text ): string {
+		return self::withoutLists( self::paragraph( $text ), true );
+	}
+
+	/**
+	 * Like paragraph(), centered (dialog cards). H5P allows neither lists nor headings there.
 	 *
 	 * @param string $text Text.
 	 */
 	public static function paragraphCentered( $text ): string {
-		$text = trim( (string) $text );
-		if ( '' === $text ) {
-			return '';
+		return str_ireplace( '<p>', '<p style="text-align: center;">', self::withoutLists( self::paragraph( $text ), false ) );
+	}
+
+	/**
+	 * Rewrites lists (and optionally headings) as paragraphs. H5P deletes tags that a field's
+	 * semantics do not allow and keeps their text, so "<li>one</li><li>two</li>" would be
+	 * shown as "onetwo".
+	 *
+	 * @param string $html          Sanitized HTML (tags without attributes).
+	 * @param bool   $keep_headings Whether the field allows h2 and h3.
+	 */
+	private static function withoutLists( string $html, bool $keep_headings ): string {
+		if ( ! preg_match( '#<(?:ul|ol|li|h2|h3)>#i', $html ) ) {
+			return $html;
 		}
-		if ( false === strpos( $text, '<' ) ) {
-			return '<p style="text-align: center;">' . Html::esc( $text ) . '</p>';
+		// Innermost lists first, so nested lists are converted too.
+		do {
+			$html = (string) preg_replace_callback(
+				'#<(ul|ol)>((?:(?!<(?:ul|ol)>).)*?)</\1>#is',
+				static function ( array $m ): string {
+					$out    = '';
+					$number = 0;
+					foreach ( (array) preg_split( '#</?li>#i', $m[2] ) as $item ) {
+						$item = trim( (string) preg_replace( '#^\s*<p>#i', '', (string) $item ) );
+						if ( '' === $item ) {
+							continue;
+						}
+						++$number;
+						$out .= '<p>' . ( 'ol' === strtolower( $m[1] ) ? $number . '. ' : '• ' ) . $item . '</p>';
+					}
+					return $out;
+				},
+				$html,
+				-1,
+				$count
+			);
+		} while ( $count > 0 );
+
+		if ( ! $keep_headings ) {
+			$html = (string) preg_replace( '#<(h2|h3)>(.*?)</\1>#is', '<p><strong>$2</strong></p>', $html );
 		}
-		$html = self::kses( Html::encodeStrayLt( $text ) );
-		if ( ! preg_match( '/^\s*<(p|ul|ol|h2|h3)\b/i', $html ) ) {
-			return '<p style="text-align: center;">' . $html . '</p>';
+
+		// Every run of text becomes one paragraph; leftovers of unclosed lists only separate runs.
+		$out   = '';
+		$parts = preg_split( '#(<(?:h2|h3)>.*?</(?:h2|h3)>)|</?(?:p|ul|ol|li)>#is', $html, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY );
+		foreach ( (array) $parts as $part ) {
+			$part = trim( (string) $part );
+			if ( '' !== $part ) {
+				$out .= preg_match( '#^<h[23]>#i', $part ) ? $part : '<p>' . $part . '</p>';
+			}
 		}
-		// The text already had HTML: drop a style from the first <p> and center it.
-		$html = (string) preg_replace( '/^(\s*<p[^>]*?)\s+style="[^"]*"([^>]*>)/i', '\\1\\2', $html, 1 );
-		return (string) preg_replace( '/^(\s*)<p([^>]*)>/i', '\\1<p style="text-align: center;"\\2>', $html, 1 );
+		return $out;
 	}
 
 	/**
@@ -144,7 +191,7 @@ final class Params {
 			);
 		}
 		$params = array(
-			'question'        => self::paragraph( $q['question'] ),
+			'question'        => self::questionHtml( $q['question'] ),
 			'answers'         => $answers,
 			'overallFeedback' => self::overallFeedback(),
 		);
@@ -161,7 +208,7 @@ final class Params {
 	 */
 	public static function paramsTruefalse( array $q, LibraryRef $lib, $lang = 'en' ): array {
 		$params    = array(
-			'question' => self::paragraph( $q['statement'] ),
+			'question' => self::questionHtml( $q['statement'] ),
 			'correct'  => true === $q['correct'] ? 'true' : 'false',
 		);
 		$behaviour = array();

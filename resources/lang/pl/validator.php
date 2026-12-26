@@ -23,6 +23,7 @@ return array(
 	'blanks_notation_missing' => '%s: tekst z lukami nie zawiera żadnej luki w notacji *odpowiedź*.',
 	'blanks_notation_unmatched' => '%s: nieparzysta liczba gwiazdek - każda luka musi mieć gwiazdkę otwierającą i zamykającą.',
 	'blanks_notation_double' => '%s: podwójne gwiazdki (**) są niedozwolone - gwiazdek używaj wyłącznie do oznaczania luk: *odpowiedź*.',
+	'blanks_answer_separator' => '%s: luki *%s* nie da się poprawnie uzupełnić - w luce znak ":" rozpoczyna podpowiedź, a "/" oddziela warianty odpowiedzi. Zapisz odpowiedź bez tych znaków albo zrób lukę na innym słowie.',
 	'answer_not_object' => '%s: odpowiedź %d musi być obiektem {"text": ..., "correct": ...}.',
 	'no_correct_answer' => '%s: żadna odpowiedź nie ma "correct": true.',
 	'card_not_object' => '%s: musi być obiektem {"front": ..., "back": ...}.',

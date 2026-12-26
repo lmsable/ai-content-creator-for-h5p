@@ -1,0 +1,10 @@
+{
+  "schema": "h5p-ai/v1",
+  "type": "multichoice",
+  "title": "Encoding %20 in URLs",
+  "question": "Which one is right?<ul><li>first hint</li><li>second hint</li></ul>",
+  "answers": [
+    { "text": "A space is %20", "correct": true },
+    { "text": 42, "correct": false }
+  ]
+}

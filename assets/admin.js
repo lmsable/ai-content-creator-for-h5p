@@ -49,7 +49,16 @@
 	$( 'accfh-source' ).addEventListener( 'input', syncSource );
 	syncSource();
 
-	function post( action, fields, spin, done ) {
+	function post( action, fields, button, spin, done ) {
+		if ( button.disabled ) {
+			return;
+		}
+		// One request at a time: a double click must not create the content twice.
+		button.disabled = true;
+		function release() {
+			button.disabled = false;
+			spin.classList.remove( 'is-active' );
+		}
 		var fd = new FormData();
 		fd.append( 'action', action );
 		fd.append( 'nonce', cfg.nonce );
@@ -62,15 +71,19 @@
 				return r.json();
 			} )
 			.then( function ( j ) {
-				spin.classList.remove( 'is-active' );
+				release();
 				done( j );
 			} )
 			.catch( function () {
-				spin.classList.remove( 'is-active' );
+				release();
 				done( { success: false, data: { message: cfg.i18n.connection } } );
 			} );
 	}
 	function message( j ) {
+		if ( j === 0 || j === -1 ) {
+			// Bare admin-ajax.php answers: logged out (0) or a rejected nonce (-1).
+			return cfg.i18n.expired;
+		}
 		return j && j.data && j.data.message ? j.data.message : cfg.i18n.unknown;
 	}
 
@@ -89,7 +102,7 @@
 			count: $( 'accfh-count' ).value || 0,
 			source_mode: sourceMode(),
 			source_text: sourceMode() === 'text' ? $( 'accfh-source' ).value : ''
-		}, $( 'accfh-spin1' ), function ( j ) {
+		}, $( 'accfh-gen' ), $( 'accfh-spin1' ), function ( j ) {
 			if ( ! j.success ) {
 				box.textContent = message( j );
 				box.hidden = false;
@@ -134,7 +147,7 @@
 	$( 'accfh-create' ).addEventListener( 'click', function () {
 		var box = $( 'accfh-result' );
 		box.hidden = true;
-		post( 'accfh_create', { payload: $( 'accfh-payload' ).value, lang: $( 'accfh-lang' ).value }, $( 'accfh-spin2' ), function ( j ) {
+		post( 'accfh_create', { payload: $( 'accfh-payload' ).value, lang: $( 'accfh-lang' ).value }, $( 'accfh-create' ), $( 'accfh-spin2' ), function ( j ) {
 			box.hidden = false;
 			if ( j.success ) {
 				var d = j.data;

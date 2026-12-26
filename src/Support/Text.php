@@ -20,13 +20,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Text {
 
 	/**
-	 * Strips tags and collapses whitespace (WordPress sanitize_text_field()). A "<" that
+	 * Strips tags and collapses whitespace, like sanitize_text_field(), but keeps percent
+	 * sequences such as "%20" (sanitize_text_field() deletes them from the text). A "<" that
 	 * does not start a whitelisted tag is kept as "&lt;" instead of cutting the text.
 	 *
 	 * @param string $str Text.
 	 */
 	public static function normalize( string $str ): string {
-		return sanitize_text_field( Html::encodeStrayLt( $str ) );
+		$text = wp_strip_all_tags( Html::encodeStrayLt( wp_check_invalid_utf8( $str ) ) );
+		return trim( (string) preg_replace( '/[\r\n\t ]+/', ' ', $text ) );
 	}
 
 	/**

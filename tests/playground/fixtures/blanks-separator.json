@@ -1,0 +1,9 @@
+{
+  "schema": "h5p-ai/v1",
+  "type": "blanks",
+  "title": "Time and units",
+  "blocks": [
+    { "text_with_blanks": "The meeting starts at *8:30* sharp." },
+    { "text_with_blanks": "Speed is given in *km/h* here." }
+  ]
+}

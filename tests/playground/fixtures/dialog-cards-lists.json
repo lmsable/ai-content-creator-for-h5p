@@ -1,0 +1,11 @@
+{
+  "schema": "h5p-ai/v1",
+  "type": "dialog-cards",
+  "title": "Cards with lists",
+  "cards": [
+    { "front": "Card 1", "back": "<h3>Steps</h3><ol><li>open</li><li>close</li></ol>" },
+    { "front": "Card 2", "back": "<h3>Steps</h3><ol><li>open</li><li>close</li></ol>" },
+    { "front": "Card 3", "back": "<h3>Steps</h3><ol><li>open</li><li>close</li></ol>" },
+    { "front": "Card 4", "back": "<h3>Steps</h3><ol><li>open</li><li>close</li></ol>" }
+  ]
+}

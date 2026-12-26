@@ -80,6 +80,7 @@ function accfh_enqueue_assets( $hook_suffix ) {
 			'bounds'      => $bounds,
 			'i18n'        => array(
 				'connection' => __( 'Connection error. Please try again.', 'ai-content-creator-for-h5p' ),
+				'expired'    => __( 'Your session has expired. Copy your text, reload the page and try again.', 'ai-content-creator-for-h5p' ),
 				'unknown'    => __( 'Unknown error.', 'ai-content-creator-for-h5p' ),
 				'created'    => __( 'Created H5P content:', 'ai-content-creator-for-h5p' ),
 				'shortcode'  => __( 'Shortcode to insert in a post or lesson:', 'ai-content-creator-for-h5p' ),
@@ -139,9 +140,9 @@ function accfh_render_admin_page() {
 					<label for="accfh-level"><?php esc_html_e( 'Level', 'ai-content-creator-for-h5p' ); ?></label>
 					<select id="accfh-level">
 						<option value=""><?php esc_html_e( '- select -', 'ai-content-creator-for-h5p' ); ?></option>
-						<option><?php esc_html_e( 'Basic', 'ai-content-creator-for-h5p' ); ?></option>
-						<option><?php esc_html_e( 'Intermediate', 'ai-content-creator-for-h5p' ); ?></option>
-						<option><?php esc_html_e( 'Advanced', 'ai-content-creator-for-h5p' ); ?></option>
+						<option value="basic"><?php esc_html_e( 'Basic', 'ai-content-creator-for-h5p' ); ?></option>
+						<option value="intermediate"><?php esc_html_e( 'Intermediate', 'ai-content-creator-for-h5p' ); ?></option>
+						<option value="advanced"><?php esc_html_e( 'Advanced', 'ai-content-creator-for-h5p' ); ?></option>
 					</select>
 				</div>
 				<div class="accfh-field accfh-field--full">

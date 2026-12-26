@@ -4,7 +4,7 @@ Tags: h5p, ai, chatgpt, e-learning, quiz
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -99,6 +99,15 @@ No. It is an independent add-on for the H5P plugin and is not affiliated with or
 
 == Changelog ==
 
+= 1.0.2 =
+* Fill in the Blanks: answers that contain ":" or "/" (for example 8:30 or km/h) are now reported before saving, because H5P could never mark them as correct. Markdown bold (**) in the text is reported too.
+* Lists and headings in questions and flashcards become separate paragraphs, so their items no longer run together.
+* Text such as "%20" or "x<5" is no longer cut from the brief or the content, and numbers in the JSON answer are accepted as text.
+* The JSON answer is found even when the chat adds other text or several code blocks around it.
+* New content uses the default display options of your H5P settings.
+* A double click no longer creates the content twice. An expired session and unexpected errors now show a clear message.
+* Clearer prompts: allowed HTML and level for each content type.
+
 = 1.0.1 =
 * Polish translation: Multiple Choice is now "Test wielokrotnego wyboru"; punctuation fix in the Polish Dialog Cards prompt.
 
@@ -106,6 +115,9 @@ No. It is an independent add-on for the H5P plugin and is not affiliated with or
 * First public release: Multiple Choice, True/False Question, Fill in the Blanks, Dialog Cards and Accordion.
 
 == Upgrade Notice ==
+
+= 1.0.2 =
+Fixes gaps that could not be marked as correct, joined list items and duplicate content after a double click.
 
 = 1.0.1 =
 Polish translation fixes.

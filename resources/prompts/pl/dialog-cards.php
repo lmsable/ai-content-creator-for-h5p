@@ -21,8 +21,7 @@ return [
 		'Nie dubluj pojęć - każda fiszka uczy czegoś innego.',
 	],
 
-	'schema' => <<<'JSON'
-{
+	'schema' => '{
   "schema": "h5p-ai/v1",
   "type": "dialog-cards",
   "title": "Tytuł fiszek (maks. 150 znaków)",
@@ -30,11 +29,9 @@ return [
   "cards": [
     { "front": "Pytanie lub pojęcie (maks. 150 znaków)", "back": "Odpowiedź lub definicja (maks. 300 znaków)", "tip": "Opcjonalna podpowiedź (pusty string jeśli brak)" }
   ]
-}
-JSON,
+}',
 
-	'example' => <<<'JSON'
-{
+	'example' => '{
   "schema": "h5p-ai/v1",
   "type": "dialog-cards",
   "title": "RODO - pojęcia w praktyce biurowej",
@@ -47,6 +44,5 @@ JSON,
     { "front": "Prawo do bycia zapomnianym", "back": "Prawo do usunięcia danych osobowych. Administrator musi usunąć dane na żądanie, chyba że przepisy nakazują je przechowywać (np. dokumenty podatkowe przez 5 lat).", "tip": "Myśl: czy istnieje prawny powód, by dane zatrzymać?" },
     { "front": "Naruszenie ochrony danych", "back": "Incydent prowadzący do zniszczenia, utraty, zmiany lub ujawnienia danych osobowych. Poważne naruszenie zgłasza się do UODO w ciągu 72 godzin od wykrycia.", "tip": "Myśl: kogo trzeba powiadomić i w jakim czasie?" }
   ]
-}
-JSON,
+}',
 ];

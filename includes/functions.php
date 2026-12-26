@@ -103,6 +103,25 @@ function accfh_default_content_lang() {
 }
 
 /**
+ * Cleans free text for the prompt: valid UTF-8 without control characters. Tags, "<" and "%"
+ * are kept, because the text may be about HTML, code or formulas. Not for HTML output.
+ *
+ * @param mixed $value     Unslashed input.
+ * @param bool  $multiline Keep line breaks and indentation.
+ */
+function accfh_clean_prompt_text( $value, $multiline = false ) {
+	if ( ! is_string( $value ) ) {
+		return '';
+	}
+	$text = str_replace( array( "\r\n", "\r" ), "\n", wp_check_invalid_utf8( $value ) );
+	$text = (string) preg_replace( '/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', $text );
+	if ( ! $multiline ) {
+		$text = (string) preg_replace( '/\s+/', ' ', $text );
+	}
+	return trim( $text );
+}
+
+/**
  * Brief -> prompt.
  *
  * @param string $type  Type slug.

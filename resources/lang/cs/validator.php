@@ -23,6 +23,7 @@ return array(
 	'blanks_notation_missing' => '%s: text s mezerami neobsahuje žádnou mezeru v notaci *odpověď*.',
 	'blanks_notation_unmatched' => '%s: nesouladné hvězdičky — každá mezera musí mít otevírací a uzavírací hvězdičku.',
 	'blanks_notation_double' => '%s: dvojité hvězdičky (**) nejsou povoleny — hvězdičky používejte pouze k označení mezer: *odpověď*.',
+	'blanks_answer_separator' => '%s: mezeru *%s* nelze správně vyplnit - v mezeře znak ":" začíná nápovědu a "/" odděluje varianty odpovědi. Napiš odpověď bez těchto znaků nebo vynech jiné slovo.',
 	'answer_not_object' => '%s: odpověď %d musí být objektem {"text": ..., "correct": ...}.',
 	'no_correct_answer' => '%s: žádná odpověď nemá „correct": true.',
 	'card_not_object' => '%s: musí být objektem {"front": ..., "back": ...}.',

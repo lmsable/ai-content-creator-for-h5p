@@ -19,8 +19,7 @@ return [
 		'The statement should be unambiguous — no "usually", "sometimes", or double negatives.',
 	],
 
-	'schema' => <<<'JSON'
-{
+	'schema' => '{
   "schema": "h5p-ai/v1",
   "type": "truefalse",
   "title": "Exercise title (max. 150 characters)",
@@ -28,11 +27,9 @@ return [
   "correct": true,
   "feedback_correct": "Comment on correct answer (optional)",
   "feedback_wrong": "Comment on incorrect answer (optional)"
-}
-JSON,
+}',
 
-	'example' => <<<'JSON'
-{
+	'example' => '{
   "schema": "h5p-ai/v1",
   "type": "truefalse",
   "title": "Passwords in remote work",
@@ -40,6 +37,5 @@ JSON,
   "correct": true,
   "feedback_correct": "Correct — a password manager lets you use a different strong password for every system.",
   "feedback_wrong": "One shared password means a breach of one service opens all others to attack."
-}
-JSON,
+}',
 ];
