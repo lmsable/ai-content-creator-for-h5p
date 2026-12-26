@@ -1,10 +1,10 @@
-=== AI Content Creator for H5P ===
+=== LMSable AI Content Creator for H5P ===
 Contributors: etechnologie, kkwasniewskietechnologiepl
 Tags: h5p, ai, chatgpt, e-learning, quiz
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ Create H5P quizzes, flashcards and accordions with your own ChatGPT, Claude or o
 
 == Description ==
 
-Writing interactive exercises by hand takes time. AI Content Creator for H5P lets you prepare them with the chatbot you already use, and turns the answer into native H5P content on your site.
+Writing interactive exercises by hand takes time. LMSable AI Content Creator for H5P lets you prepare them with the chatbot you already use, and turns the answer into native H5P content on your site.
 
 It works in three steps:
 
@@ -44,12 +44,12 @@ The plugin does not call any AI service or other external server, does not load 
 
 = More from LMSable =
 
-This plugin is a free part of [LMSable](https://lmsable.com), where you will also find more content types, SCORM export and a course editor.
+This plugin is a free part of [LMSable](https://lmsable.com), an e-learning product made by [eTechnologie](https://etechnologie.pl/en/). In LMSable you will also find more content types, SCORM export and a course editor.
 
 == Installation ==
 
 1. Install and activate the H5P plugin.
-2. Install AI Content Creator for H5P from Plugins > Add New, or upload the plugin folder to `/wp-content/plugins/`, and activate it.
+2. Install LMSable AI Content Creator for H5P from Plugins > Add New, or upload the plugin folder to `/wp-content/plugins/`, and activate it.
 3. Install the H5P content types you need (Multiple Choice, True/False Question, Fill in the Blanks, Dialog Cards, Accordion) from H5P Content > Add New.
 4. Open H5P Content > AI Content Creator.
 
@@ -99,6 +99,10 @@ No. It is an independent add-on for the H5P plugin and is not affiliated with or
 
 == Changelog ==
 
+= 1.0.3 =
+* New name: LMSable AI Content Creator for H5P (previously AI Content Creator for H5P). The features are the same.
+* The plugin folder has a new name too. If you installed an earlier version from a ZIP file, deactivate and delete it, then install this one. Your H5P content stays.
+
 = 1.0.2 =
 * Fill in the Blanks: answers that contain ":" or "/" (for example 8:30 or km/h) are now reported before saving, because H5P could never mark them as correct. Markdown bold (**) in the text is reported too.
 * Lists and headings in questions and flashcards become separate paragraphs, so their items no longer run together.
@@ -115,6 +119,9 @@ No. It is an independent add-on for the H5P plugin and is not affiliated with or
 * First public release: Multiple Choice, True/False Question, Fill in the Blanks, Dialog Cards and Accordion.
 
 == Upgrade Notice ==
+
+= 1.0.3 =
+New plugin name and folder. Deactivate and delete the earlier version first; your H5P content stays.
 
 = 1.0.2 =
 Fixes gaps that could not be marked as correct, joined list items and duplicate content after a double click.

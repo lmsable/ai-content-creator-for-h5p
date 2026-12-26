@@ -1,9 +1,9 @@
 <?php
 /**
- * Plugin Name:       AI Content Creator for H5P
+ * Plugin Name:       LMSable AI Content Creator for H5P
  * Plugin URI:        https://lmsable.com/h5p-wordpress-plugin
  * Description:       Create H5P content with your own ChatGPT, Claude or other chatbot: fill in a short brief, copy the prompt, paste the JSON answer back and get ready H5P content (Multiple Choice, True/False, Fill in the Blanks, Dialog Cards, Accordion).
- * Version:           1.0.2
+ * Version:           1.0.3
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Requires Plugins:  h5p
@@ -11,14 +11,14 @@
  * Author URI:        https://lmsable.com
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       ai-content-creator-for-h5p
+ * Text Domain:       lmsable-ai-content-creator-for-h5p
  * Domain Path:       /languages
  *
  * @package AiContentCreatorForH5P
  */
 
 /*
- * AI Content Creator for H5P
+ * LMSable AI Content Creator for H5P
  * Copyright (C) 2026 LMSable
  *
  * This program is free software; you can redistribute it and/or modify
@@ -36,19 +36,27 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'ACCFH_VERSION', '1.0.2' );
+/*
+ * Version 1.0.2 and older used another folder name, so both copies can be installed side by side.
+ * Only the first one runs; the other shows a notice instead of a fatal error.
+ */
+if ( defined( 'ACCFH_VERSION' ) ) {
+	add_action(
+		'admin_notices',
+		function () {
+			if ( ! current_user_can( 'activate_plugins' ) ) {
+				return;
+			}
+			echo '<div class="notice notice-warning"><p>' . esc_html__( 'LMSable AI Content Creator for H5P: an older copy of this plugin (AI Content Creator for H5P) is still active. Deactivate and delete the older copy to use this version.', 'lmsable-ai-content-creator-for-h5p' ) . '</p></div>';
+		}
+	);
+	return;
+}
+
+define( 'ACCFH_VERSION', '1.0.3' );
 define( 'ACCFH_FILE', __FILE__ );
 define( 'ACCFH_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ACCFH_URL', plugin_dir_url( __FILE__ ) );
-
-/**
- * Loads the translations bundled in /languages.
- */
-function accfh_load_textdomain() {
-	// phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound -- Still needed for the bundled /languages files on older WordPress: 6.5 does not load them by itself.
-	load_plugin_textdomain( 'ai-content-creator-for-h5p', false, dirname( plugin_basename( ACCFH_FILE ) ) . '/languages' );
-}
-add_action( 'init', 'accfh_load_textdomain' );
 
 /*
  * PSR-4 autoloader for the bundled library (src/).

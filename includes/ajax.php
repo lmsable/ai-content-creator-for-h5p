@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 function accfh_ajax_guard() {
 	if ( ! accfh_user_can() ) {
-		wp_send_json_error( array( 'message' => __( 'You are not allowed to create H5P content.', 'ai-content-creator-for-h5p' ) ), 403 );
+		wp_send_json_error( array( 'message' => __( 'You are not allowed to create H5P content.', 'lmsable-ai-content-creator-for-h5p' ) ), 403 );
 	}
 }
 
@@ -23,7 +23,7 @@ function accfh_ajax_guard() {
  * Answer for a missing or expired nonce (the page was open for too long).
  */
 function accfh_ajax_expired() {
-	wp_send_json_error( array( 'message' => __( 'Your session has expired. Copy your text, reload the page and try again.', 'ai-content-creator-for-h5p' ) ), 403 );
+	wp_send_json_error( array( 'message' => __( 'Your session has expired. Copy your text, reload the page and try again.', 'lmsable-ai-content-creator-for-h5p' ) ), 403 );
 }
 
 /**
@@ -37,7 +37,7 @@ function accfh_ajax_prompt() {
 
 	$type = isset( $_POST['type'] ) ? sanitize_key( wp_unslash( $_POST['type'] ) ) : '';
 	if ( ! isset( \LMSable\AiContentCreatorH5P\Types::all()[ $type ] ) ) {
-		wp_send_json_error( array( 'message' => __( 'Unknown content type.', 'ai-content-creator-for-h5p' ) ), 400 );
+		wp_send_json_error( array( 'message' => __( 'Unknown content type.', 'lmsable-ai-content-creator-for-h5p' ) ), 400 );
 	}
 	$lang = accfh_sanitize_lang( isset( $_POST['lang'] ) ? sanitize_text_field( wp_unslash( $_POST['lang'] ) ) : '' );
 	$tone = isset( $_POST['tone'] ) ? sanitize_key( wp_unslash( $_POST['tone'] ) ) : 'neutral';
@@ -64,7 +64,7 @@ function accfh_ajax_prompt() {
 	);
 	// phpcs:enable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 	if ( '' === $brief['topic'] ) {
-		wp_send_json_error( array( 'message' => __( 'Please enter a topic. The prompt cannot be generated without it.', 'ai-content-creator-for-h5p' ) ), 400 );
+		wp_send_json_error( array( 'message' => __( 'Please enter a topic. The prompt cannot be generated without it.', 'lmsable-ai-content-creator-for-h5p' ) ), 400 );
 	}
 	wp_send_json_success( array( 'prompt' => accfh_build_prompt( $type, $brief ) ) );
 }
@@ -79,12 +79,12 @@ function accfh_ajax_create() {
 		accfh_ajax_expired();
 	}
 	if ( ! accfh_h5p_active() ) {
-		wp_send_json_error( array( 'message' => __( 'The H5P plugin is not active.', 'ai-content-creator-for-h5p' ) ), 400 );
+		wp_send_json_error( array( 'message' => __( 'The H5P plugin is not active.', 'lmsable-ai-content-creator-for-h5p' ) ), 400 );
 	}
 	// The JSON is validated and every field is sanitized before it is saved (see Validator and builders).
 	$raw = isset( $_POST['payload'] ) ? (string) wp_unslash( $_POST['payload'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 	if ( '' === trim( $raw ) ) {
-		wp_send_json_error( array( 'message' => __( 'Paste the JSON answer from the chat first.', 'ai-content-creator-for-h5p' ) ), 400 );
+		wp_send_json_error( array( 'message' => __( 'Paste the JSON answer from the chat first.', 'lmsable-ai-content-creator-for-h5p' ) ), 400 );
 	}
 	$lang = accfh_sanitize_lang( isset( $_POST['lang'] ) ? sanitize_text_field( wp_unslash( $_POST['lang'] ) ) : '' );
 

@@ -1,8 +1,8 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: AI Content Creator for H5P 1.0.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/ai-content-creator-for-h5p\n"
+"Project-Id-Version: LMSable AI Content Creator for H5P 1.0.3\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/lmsable-ai-content-creator-for-h5p\n"
 "POT-Creation-Date: 2026-12-23 12:00+0000\n"
 "PO-Revision-Date: 2026-12-23 12:00+0100\n"
 "Last-Translator: LMSable\n"
@@ -12,30 +12,30 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
-"X-Domain: ai-content-creator-for-h5p\n"
+"X-Domain: lmsable-ai-content-creator-for-h5p\n"
 
 #. Plugin Name of the plugin
-#: ai-content-creator-for-h5p.php
-msgid "AI Content Creator for H5P"
+#: lmsable-ai-content-creator-for-h5p.php
+msgid "LMSable AI Content Creator for H5P"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: ai-content-creator-for-h5p.php
+#: lmsable-ai-content-creator-for-h5p.php
 msgid "https://lmsable.com/h5p-wordpress-plugin"
 msgstr ""
 
 #. Description of the plugin
-#: ai-content-creator-for-h5p.php
+#: lmsable-ai-content-creator-for-h5p.php
 msgid "Create H5P content with your own ChatGPT, Claude or other chatbot: fill in a short brief, copy the prompt, paste the JSON answer back and get ready H5P content (Multiple Choice, True/False, Fill in the Blanks, Dialog Cards, Accordion)."
 msgstr "Twórz treści H5P z pomocą własnego ChatGPT, Claude lub innego czatu AI: wypełnij krótką ankietę, skopiuj prompt, wklej odpowiedź JSON i otrzymaj gotową interakcję H5P (Multiple Choice, True/False, Fill in the Blanks, Dialog Cards, Accordion)."
 
 #. Author of the plugin
-#: ai-content-creator-for-h5p.php
+#: lmsable-ai-content-creator-for-h5p.php
 msgid "LMSable"
 msgstr ""
 
 #. Author URI of the plugin
-#: ai-content-creator-for-h5p.php
+#: lmsable-ai-content-creator-for-h5p.php
 msgid "https://lmsable.com"
 msgstr ""
 
@@ -106,7 +106,7 @@ msgid "The H5P plugin is not active."
 msgstr "Wtyczka H5P nie jest aktywna."
 
 #: includes/admin-page.php:109
-msgid "AI Content Creator for H5P"
+msgid "LMSable AI Content Creator for H5P"
 msgstr ""
 
 #: includes/admin-page.php:110
@@ -394,3 +394,7 @@ msgstr "Twoja sesja wygasła. Skopiuj swój tekst, odśwież stronę i spróbuj 
 #: includes/functions.php:140
 msgid "The content could not be created because of an unexpected error. Please try again; if it keeps happening, check that the H5P plugin and its content types are up to date."
 msgstr "Nie udało się utworzyć treści z powodu nieoczekiwanego błędu. Spróbuj ponownie; jeśli problem się powtarza, sprawdź, czy wtyczka H5P i jej typy treści są aktualne."
+
+#: lmsable-ai-content-creator-for-h5p.php
+msgid "LMSable AI Content Creator for H5P: an older copy of this plugin (AI Content Creator for H5P) is still active. Deactivate and delete the older copy to use this version."
+msgstr "LMSable AI Content Creator for H5P: starsza kopia tej wtyczki (AI Content Creator for H5P) jest nadal włączona. Aby korzystać z tej wersji, wyłącz i usuń starszą kopię."

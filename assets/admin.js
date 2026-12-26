@@ -1,5 +1,5 @@
 /**
- * AI Content Creator for H5P - creator screen.
+ * LMSable AI Content Creator for H5P - creator screen.
  *
  * @package AiContentCreatorForH5P
  * @license GPL-2.0-or-later

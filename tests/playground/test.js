@@ -1,4 +1,4 @@
-// End-to-end test of AI Content Creator for H5P on WordPress Playground (see README.md).
+// End-to-end test of LMSable AI Content Creator for H5P on WordPress Playground (see README.md).
 // Usage: BASE=http://127.0.0.1:9410 node test.js
 // Optional: CHROME_PATH=<chromium binary>, EXTRA_REJECT=<file1,file2> (more payloads that must be rejected).
 const fs = require('fs');
@@ -268,7 +268,7 @@ const TYPES = {
 
   const debugLog = await (await page.request.get(`${BASE}/accfh-tests/debuglog.php`)).text();
   const lines = debugLog.split('\n').filter((l) => l.trim());
-  const ours = lines.filter((l) => /ai-content-creator-for-h5p/.test(l));
+  const ours = lines.filter((l) => /lmsable-ai-content-creator-for-h5p/.test(l));
   log('debug.log: no PHP warnings/notices from this plugin', ours.length === 0, JSON.stringify(ours.slice(0, 5)));
   log('debug.log: total lines (any source)', true, lines.length + ' ' + JSON.stringify(lines.slice(0, 5)));
 

@@ -1,6 +1,6 @@
-# AI Content Creator for H5P: user guide
+# LMSable AI Content Creator for H5P: user guide
 
-AI Content Creator for H5P turns an answer from your own chatbot (ChatGPT, Claude, Gemini, Copilot or similar) into native H5P content. The plugin never calls an AI service itself.
+LMSable AI Content Creator for H5P turns an answer from your own chatbot (ChatGPT, Claude, Gemini, Copilot or similar) into native H5P content. The plugin never calls an AI service itself.
 
 ## Before you start
 
