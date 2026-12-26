@@ -16,6 +16,7 @@ use LMSable\AiContentCreatorH5P\Contracts\HtmlSanitizer;
 use LMSable\AiContentCreatorH5P\Contracts\LibraryRegistry;
 use LMSable\AiContentCreatorH5P\Exceptions\BuildException;
 use LMSable\AiContentCreatorH5P\LibraryRef;
+use LMSable\AiContentCreatorH5P\Support\Text;
 
 /**
  * Installed H5P libraries, read from the tables of the H5P plugin.
@@ -55,14 +56,12 @@ class ACCFH_Library_Registry implements LibraryRegistry {
 			}
 		}
 		if ( false === $this->cache[ $key ] ) {
-			throw new BuildException(
-				BuildException::LIB_RESTRICTED,
-				sprintf(
-					/* translators: %s: H5P library machine name, e.g. H5P.TrueFalse */
-					__( 'The content type %s is restricted on this site. Only users who may manage H5P libraries can create it. Ask an administrator.', 'ai-content-creator-for-h5p' ),
-					$machine_name
-				)
+			$message = sprintf(
+				/* translators: %s: H5P library machine name, e.g. H5P.TrueFalse */
+				__( 'The content type %s is restricted on this site. Only users who may manage H5P libraries can create it. Ask an administrator.', 'ai-content-creator-for-h5p' ),
+				$machine_name
 			);
+			throw new BuildException( BuildException::LIB_RESTRICTED, $message ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Not output here; escaped where it is displayed.
 		}
 		return $this->cache[ $key ];
 	}
@@ -179,10 +178,10 @@ class ACCFH_Content_Store implements ContentStore {
 	 */
 	public function save( LibraryRef $library, array $params, string $title, string $language ): int {
 		if ( ! accfh_h5p_active() ) {
-			throw new BuildException( BuildException::SAVE_FAILED, __( 'The H5P plugin is not active.', 'ai-content-creator-for-h5p' ) );
+			throw new BuildException( BuildException::SAVE_FAILED, __( 'The H5P plugin is not active.', 'ai-content-creator-for-h5p' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Not output here; escaped where it is displayed.
 		}
 		$core  = H5P_Plugin::get_instance()->get_h5p_instance( 'core' );
-		$title = sanitize_text_field( $title );
+		$title = Text::title( $title );
 
 		$content_id = $core->saveContent(
 			array(
@@ -194,7 +193,7 @@ class ACCFH_Content_Store implements ContentStore {
 					'minorVersion' => $library->minorVersion,
 				),
 				'params'   => wp_json_encode( $params, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ),
-				'disable'  => 0,
+				'disable'  => $this->defaultDisable( $core ),
 				'metadata' => array(
 					'title'           => $title,
 					'license'         => 'U',
@@ -203,7 +202,7 @@ class ACCFH_Content_Store implements ContentStore {
 			)
 		);
 		if ( ! $content_id ) {
-			throw new BuildException( BuildException::SAVE_FAILED, __( 'Failed to save the H5P content.', 'ai-content-creator-for-h5p' ) );
+			throw new BuildException( BuildException::SAVE_FAILED, __( 'Failed to save the H5P content.', 'ai-content-creator-for-h5p' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Not output here; escaped where it is displayed.
 		}
 
 		// Warm up the filtered parameters and slug; H5P also validates the structure here.
@@ -224,5 +223,19 @@ class ACCFH_Content_Store implements ContentStore {
 		do_action( 'accfh_content_created', (int) $content_id, $library->machineName );
 
 		return (int) $content_id;
+	}
+
+	/**
+	 * Display options (frame, download, embed, copyright) of new content, as the H5P editor
+	 * stores them: the site defaults from H5P's settings, not "everything enabled".
+	 *
+	 * @param object $core H5PCore instance.
+	 */
+	private function defaultDisable( $core ): int {
+		if ( ! method_exists( $core, 'getDisplayOptionsForEdit' ) || ! method_exists( $core, 'getStorableDisplayOptions' ) ) {
+			return 0;
+		}
+		$options = $core->getDisplayOptionsForEdit();
+		return (int) $core->getStorableDisplayOptions( $options, 0 );
 	}
 }

@@ -11,13 +11,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Capability and nonce check for both actions.
+ * Capability check for both actions.
  */
 function accfh_ajax_guard() {
 	if ( ! accfh_user_can() ) {
 		wp_send_json_error( array( 'message' => __( 'You are not allowed to create H5P content.', 'ai-content-creator-for-h5p' ) ), 403 );
 	}
-	check_ajax_referer( 'accfh_admin', 'nonce' );
+}
+
+/**
+ * Answer for a missing or expired nonce (the page was open for too long).
+ */
+function accfh_ajax_expired() {
+	wp_send_json_error( array( 'message' => __( 'Your session has expired. Copy your text, reload the page and try again.', 'ai-content-creator-for-h5p' ) ), 403 );
 }
 
 /**
@@ -25,6 +31,9 @@ function accfh_ajax_guard() {
  */
 function accfh_ajax_prompt() {
 	accfh_ajax_guard();
+	if ( ! check_ajax_referer( 'accfh_admin', 'nonce', false ) ) {
+		accfh_ajax_expired();
+	}
 
 	$type = isset( $_POST['type'] ) ? sanitize_key( wp_unslash( $_POST['type'] ) ) : '';
 	if ( ! isset( \LMSable\AiContentCreatorH5P\Types::all()[ $type ] ) ) {
@@ -60,6 +69,9 @@ add_action( 'wp_ajax_accfh_prompt', 'accfh_ajax_prompt' );
  */
 function accfh_ajax_create() {
 	accfh_ajax_guard();
+	if ( ! check_ajax_referer( 'accfh_admin', 'nonce', false ) ) {
+		accfh_ajax_expired();
+	}
 	if ( ! accfh_h5p_active() ) {
 		wp_send_json_error( array( 'message' => __( 'The H5P plugin is not active.', 'ai-content-creator-for-h5p' ) ), 400 );
 	}

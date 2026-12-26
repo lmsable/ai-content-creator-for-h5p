@@ -48,10 +48,8 @@ final class Libs {
 	public static function requireLib( string $machine_name, string $locale = 'en' ): LibraryRef {
 		$row = H5pAi::registry()->latestRunnable( $machine_name );
 		if ( ! $row ) {
-			throw new BuildException(
-				BuildException::LIB_MISSING,
-				sprintf( self::message( $locale, 'lib_missing' ), $machine_name )
-			);
+			$message = sprintf( self::message( $locale, 'lib_missing' ), $machine_name );
+			throw new BuildException( BuildException::LIB_MISSING, $message ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Not output here; escaped where it is displayed.
 		}
 		return $row;
 	}
@@ -67,20 +65,16 @@ final class Libs {
 	public static function requireSublib( LibraryRef $parent, string $machine_name, string $locale = 'en' ): array {
 		$options = SublibResolver::options( $parent );
 		if ( empty( $options[ $machine_name ] ) ) {
-			throw new BuildException(
-				BuildException::SUBLIB_MISSING,
-				sprintf( self::message( $locale, 'sublib_not_allowed' ), $machine_name, $parent->machineName )
-			);
+			$message = sprintf( self::message( $locale, 'sublib_not_allowed' ), $machine_name, $parent->machineName );
+			throw new BuildException( BuildException::SUBLIB_MISSING, $message ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Not output here; escaped where it is displayed.
 		}
 		$row = null;
 		if ( preg_match( '/^([A-Za-z0-9.\-]+) (\d+)\.(\d+)$/', $options[ $machine_name ], $m ) ) {
 			$row = H5pAi::registry()->exactVersion( $m[1], (int) $m[2], (int) $m[3] );
 		}
 		if ( ! $row ) {
-			throw new BuildException(
-				BuildException::SUBLIB_MISSING,
-				sprintf( self::message( $locale, 'sublib_missing' ), $options[ $machine_name ] )
-			);
+			$message = sprintf( self::message( $locale, 'sublib_missing' ), $options[ $machine_name ] );
+			throw new BuildException( BuildException::SUBLIB_MISSING, $message ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Not output here; escaped where it is displayed.
 		}
 		return array( $options[ $machine_name ], $row );
 	}

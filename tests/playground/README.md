@@ -34,4 +34,6 @@ For each content type it generates a prompt, pastes the sample chatbot answer fr
 
 Plugin Check is installed by the blueprint. Open *Tools > Plugin Check*, select *AI Content Creator for H5P* and run all categories (or `wp plugin check ai-content-creator-for-h5p`). Run it against the release package: the working tree contains dev files (`.gitattributes`, `tests/`) that are reported as not permitted but are excluded from the ZIP.
 
+On Windows, do not trust the admin screen in Playground: PHP_CodeSniffer fails there (php-wasm has no file locking, `LOCK_EX`), the screen still reports "Checks complete. No errors found." and the site is left with a fatal error (missing `object-cache.php`). Run Plugin Check on a regular WordPress install or through its CLI runner instead. Its runtime checks (enqueued scripts and styles) do not run in Playground either.
+
 The helper PHP files in this directory (`install-libs.php`, `make-post.php`, `debuglog.php`, `helper.php`) are for the test site only and are not part of the plugin. They refuse to run (HTTP 403) unless `/wordpress/wp-content/accfh-playground-test.flag` exists; only `blueprint.json` creates that file.

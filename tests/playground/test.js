@@ -189,6 +189,7 @@ const TYPES = {
     ['unsupported type', path.join(FIX, 'unsupported-type.json'), /must be one of: multichoice, truefalse, blanks, dialog-cards, accordion/],
     ['missing fields', path.join(FIX, 'missing-fields.json'), /too few items/],
     ['"correct": "maybe"', path.join(FIX, 'truefalse-maybe.json'), /"correct" must be true or false/],
+    ['"**" in a text with blanks', path.join(FIX, 'blanks-double-asterisk.json'), /double asterisks/],
   ];
   for (const extra of (process.env.EXTRA_REJECT || '').split(',').filter(Boolean)) {
     rejects.push(['extra: ' + path.basename(extra), extra, /must be one of: multichoice, truefalse, blanks, dialog-cards, accordion/]);

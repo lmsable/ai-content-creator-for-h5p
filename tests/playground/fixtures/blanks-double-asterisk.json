@@ -1,0 +1,8 @@
+{
+  "schema": "h5p-ai/v1",
+  "type": "blanks",
+  "title": "Password basics",
+  "blocks": [
+    { "text_with_blanks": "A **strong** password is at least *12* characters long." }
+  ]
+}

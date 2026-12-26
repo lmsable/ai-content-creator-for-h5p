@@ -384,3 +384,11 @@ msgstr ""
 #: includes/functions.php:72
 msgid "Ukrainian"
 msgstr ""
+
+#: includes/ajax.php:26
+msgid "Your session has expired. Copy your text, reload the page and try again."
+msgstr ""
+
+#: includes/functions.php:140
+msgid "The content could not be created because of an unexpected error. Please try again; if it keeps happening, check that the H5P plugin and its content types are up to date."
+msgstr ""

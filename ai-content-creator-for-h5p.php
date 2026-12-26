@@ -45,6 +45,7 @@ define( 'ACCFH_URL', plugin_dir_url( __FILE__ ) );
  * Loads the translations bundled in /languages.
  */
 function accfh_load_textdomain() {
+	// phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound -- Still needed for the bundled /languages files on older WordPress: 6.5 does not load them by itself.
 	load_plugin_textdomain( 'ai-content-creator-for-h5p', false, dirname( plugin_basename( ACCFH_FILE ) ) . '/languages' );
 }
 add_action( 'init', 'accfh_load_textdomain' );

@@ -28,4 +28,14 @@ final class Text {
 	public static function normalize( string $str ): string {
 		return sanitize_text_field( Html::encodeStrayLt( $str ) );
 	}
+
+	/**
+	 * Content title: plain text stored raw, like the H5P editor stores it (H5P escapes titles
+	 * on output). A bare "<" (e.g. "x < 5") is kept instead of being saved as "&lt;".
+	 *
+	 * @param string $str Title.
+	 */
+	public static function title( string $str ): string {
+		return str_replace( '&lt;', '<', self::normalize( $str ) );
+	}
 }
