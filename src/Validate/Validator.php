@@ -48,31 +48,36 @@ final class Validator {
 	/**
 	 * Finds the JSON object in the pasted chat answer and decodes it.
 	 *
-	 * Looked up in order: ```json fenced blocks, then every {...} object in the text. The last
-	 * h5p-ai object wins, because a corrected answer comes after the first one. Without any,
-	 * the first thing that decodes is returned (so the caller can report the missing schema).
+	 * Looked up in order: ```json fenced blocks, then every {...} object after the last fenced
+	 * h5p-ai block (or in the whole text). The last h5p-ai object wins, because a corrected answer
+	 * comes after the first one. Without any, the first thing that decodes is returned (so the
+	 * caller can report the missing schema).
 	 *
 	 * @param string $raw Pasted text.
 	 * @return array|null Decoded object or null when nothing decodes.
 	 */
 	private static function decode( string $raw ): ?array {
-		$raw   = trim( $raw );
-		$first = null;
-		$found = null;
-		if ( preg_match_all( '/```(?:json)?\s*(\{.*?\})\s*```/is', $raw, $m ) ) {
-			foreach ( $m[1] as $candidate ) {
-				$data = json_decode( $candidate, true );
-				if ( is_array( $data ) ) {
-					$found = isset( $data['schema'] ) ? $data : $found;
-					$first = null === $first ? $data : $first;
+		$raw    = trim( $raw );
+		$first  = null;
+		$found  = null;
+		$offset = 0;
+		if ( preg_match_all( '/```(?:json)?\s*(\{.*?\})\s*```/is', $raw, $m, PREG_OFFSET_CAPTURE ) ) {
+			foreach ( $m[1] as $index => $match ) {
+				$data = json_decode( $match[0], true );
+				if ( ! is_array( $data ) ) {
+					continue;
 				}
+				if ( self::SCHEMA === ( $data['schema'] ?? null ) ) {
+					$found  = $data;
+					$offset = $m[0][ $index ][1] + strlen( $m[0][ $index ][0] );
+				}
+				$first = $first ?? $data;
 			}
 		}
-		if ( null === $found ) {
-			$found = self::lastObject( $raw );
-		}
-		if ( null !== $found || null !== $first ) {
-			return null !== $found ? $found : $first;
+		// The last call finds an object with another schema, so that the message names the schema.
+		$found = self::lastObject( substr( $raw, $offset ) ) ?? $found ?? $first ?? self::lastObject( $raw, true );
+		if ( null !== $found ) {
+			return $found;
 		}
 
 		$candidates = array( $raw );
@@ -94,10 +99,11 @@ final class Validator {
 	 * The last h5p-ai object in the text. Braces that do not open a JSON object ("{title}")
 	 * are skipped.
 	 *
-	 * @param string $raw Text.
+	 * @param string $raw        Text.
+	 * @param bool   $any_schema Accept any "schema" value, not only h5p-ai/v1.
 	 * @return array|null Decoded object or null.
 	 */
-	private static function lastObject( string $raw ): ?array {
+	private static function lastObject( string $raw, bool $any_schema = false ): ?array {
 		$found  = null;
 		$offset = 0;
 		// The limit only protects against text that consists of thousands of objects.
@@ -106,7 +112,8 @@ final class Validator {
 			$object = self::balancedObject( $raw, $start );
 			$data   = null === $object ? null : json_decode( $object, true );
 			if ( is_array( $data ) ) {
-				$found  = isset( $data['schema'] ) ? $data : $found;
+				$schema = $data['schema'] ?? null;
+				$found  = self::SCHEMA === $schema || ( $any_schema && null !== $schema ) ? $data : $found;
 				$offset = $start + strlen( (string) $object );
 			} else {
 				$offset = $start + 1;

@@ -221,6 +221,61 @@ const TYPES = {
     log('tags as answers are shown on the front end', ['pierwszą drugą', '<p>', '<br>'].every((t) => shown.some((s) => s.includes(t))), JSON.stringify(shown));
   }
 
+  // Which JSON is used when the pasted text has more than one.
+  const tf = (title, schema) => JSON.stringify({ ...JSON.parse(fs.readFileSync(path.join(FIX, 'truefalse.json'), 'utf8').match(/\{[\s\S]*\}/)[0]), title, schema: schema || 'h5p-ai/v1' });
+  const fenced = (json) => '```json\n' + json + '\n```\n';
+  for (const [name, payload, re] of [
+    ['corrected answer without a code block is used', fenced(tf('First answer')) + 'Corrected:\n' + tf('Second answer'), /Second answer \(ID/],
+    ['other JSON after the answer is ignored', fenced(tf('First answer')) + fenced(tf('Foreign', 'other/v1')) + '{"a": 1}', /First answer \(ID/],
+    ['truncated correction: the complete answer is used', fenced(tf('First answer')) + tf('Second answer').slice(0, -5), /First answer \(ID/],
+    ['wrong schema after text with braces is named', 'Use {title}: ' + tf('Old', 'h5p-ai/v2'), /"schema": "h5p-ai\/v1"/],
+  ]) {
+    await openCreator();
+    const text = await create(payload, 'en');
+    log(`JSON choice: ${name}`, re.test(text), text.replace(/\s+/g, ' ').slice(0, 160));
+  }
+  take();
+
+  // H5P saves the content but cannot read it back: a warning instead of the success message.
+  await helper('unreadable=1');
+  await openCreator();
+  const warnText = await create(tf('ACCFH-UNREADABLE'), 'en');
+  log('preview not prepared: warning with the saved ID', await page.locator('#accfh-result .notice-warning').count() === 1 && await page.locator('#accfh-result .accfh-ok').count() === 0 && /Saved, but H5P/.test(warnText) && !!createdId(warnText), warnText.replace(/\s+/g, ' ').slice(0, 160));
+  await helper('unreadable=0');
+  await openCreator();
+  await create(tf('Readable again'), 'en');
+  log('preview prepared: success message', await page.locator('#accfh-result .accfh-ok').count() === 1, '');
+  take();
+
+  // Copying the prompt: "Copied." only when it was copied, else a request to copy it manually.
+  await openCreator();
+  const generate = async () => {
+    await page.fill('#accfh-topic', 'Topic');
+    await Promise.all([page.waitForResponse((r) => /admin-ajax/.test(r.url())), page.click('#accfh-gen')]);
+    await page.waitForSelector('#accfh-gen:not([disabled])');
+    await page.waitForSelector('#accfh-prompt-box:not([hidden])');
+  };
+  await generate();
+  for (const [name, clipboard, exec, copied] of [
+    ['clipboard allowed', true, false, true],
+    ['clipboard refused, fallback works', false, true, true],
+    ['clipboard and fallback refused', false, false, false],
+  ]) {
+    await page.evaluate(([ok, result]) => {
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: () => (ok ? Promise.resolve() : Promise.reject(new Error('blocked'))) } });
+      document.execCommand = () => result;
+    }, [clipboard, exec]);
+    await page.click('#accfh-copy');
+    await page.waitForSelector(copied ? '#accfh-copied:not([hidden])' : '#accfh-manual:not([hidden])', { timeout: 5000 }).catch(() => {});
+    const state = await page.evaluate(() => [!document.getElementById('accfh-copied').hidden, !document.getElementById('accfh-manual').hidden]);
+    log(`copy: ${name}`, state[0] === copied && state[1] === !copied, JSON.stringify(state));
+  }
+  const selected = await page.$eval('#accfh-prompt', (e) => document.activeElement === e && e.selectionStart === 0 && e.selectionEnd === e.value.length);
+  log('copy: the prompt is selected for manual copying', selected, '');
+  await generate();
+  log('copy: the request disappears with a new prompt', await page.locator('#accfh-manual').isHidden(), '');
+  take();
+
   // The prompt pasted instead of the answer.
   await openCreator();
   await page.fill('#accfh-topic', 'Topic');

@@ -99,11 +99,16 @@ function accfh_ajax_create() {
 		);
 	}
 
-	$id = (int) $result['id'];
+	$id      = (int) $result['id'];
+	$store   = \LMSable\AiContentCreatorH5P\H5pAi::store();
+	$warning = $store instanceof ACCFH_Content_Store && $store->filteringFailed( $id )
+		? __( 'Saved, but H5P could not prepare the preview. Check the preview before importing again.', 'lmsable-ai-content-creator-for-h5p' )
+		: '';
 	wp_send_json_success(
 		array(
 			'id'        => $id,
 			'title'     => $result['title'],
+			'warning'   => $warning,
 			'shortcode' => '[h5p id="' . $id . '"]',
 			'edit_url'  => admin_url( 'admin.php?page=h5p_new&id=' . $id ),
 			'view_url'  => admin_url( 'admin.php?page=h5p&task=show&id=' . $id ),

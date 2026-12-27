@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: LMSable AI Content Creator for H5P 1.0.4\n"
+"Project-Id-Version: LMSable AI Content Creator for H5P 1.0.5\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/lmsable-ai-content-creator-for-h5p\n"
 "POT-Creation-Date: 2026-12-23 12:00+0000\n"
 "PO-Revision-Date: 2026-12-23 12:00+0100\n"
@@ -398,3 +398,11 @@ msgstr "Nie udało się utworzyć treści z powodu nieoczekiwanego błędu. Spr�
 #: lmsable-ai-content-creator-for-h5p.php
 msgid "LMSable AI Content Creator for H5P: an older copy of this plugin (AI Content Creator for H5P) is still active. Deactivate and delete the older copy to use this version."
 msgstr "LMSable AI Content Creator for H5P: starsza kopia tej wtyczki (AI Content Creator for H5P) jest nadal włączona. Aby korzystać z tej wersji, wyłącz i usuń starszą kopię."
+
+#: includes/ajax.php:105
+msgid "Saved, but H5P could not prepare the preview. Check the preview before importing again."
+msgstr "Zapisano ćwiczenie, ale H5P nie udało się przygotować podglądu. Sprawdź podgląd przed ponownym importem."
+
+#: includes/admin-page.php:202
+msgid "Copy the selected text manually (Ctrl+C or Cmd+C)."
+msgstr "Skopiuj zaznaczony tekst ręcznie (Ctrl+C lub Cmd+C)."

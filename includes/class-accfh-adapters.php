@@ -167,6 +167,22 @@ class ACCFH_Kses_Sanitizer implements HtmlSanitizer {
 class ACCFH_Content_Store implements ContentStore {
 
 	/**
+	 * Saved items whose parameters H5P could not filter (content ID => true).
+	 *
+	 * @var array
+	 */
+	private $filter_failures = array();
+
+	/**
+	 * Whether H5P could not filter the parameters of an item saved in this request.
+	 *
+	 * @param int $id Content ID.
+	 */
+	public function filteringFailed( int $id ): bool {
+		return isset( $this->filter_failures[ $id ] );
+	}
+
+	/**
 	 * Saves the content and pre-filters its parameters.
 	 *
 	 * @param LibraryRef $library  Main library.
@@ -207,11 +223,17 @@ class ACCFH_Content_Store implements ContentStore {
 
 		// Warm up the filtered parameters and slug; H5P also validates the structure here.
 		try {
-			$loaded             = $core->loadContent( $content_id );
+			$loaded = $core->loadContent( $content_id );
+			if ( ! is_array( $loaded ) ) {
+				throw new RuntimeException( 'H5P loadContent failed.' );
+			}
 			$loaded['filtered'] = '';
-			$core->filterParameters( $loaded );
+			if ( ! $core->filterParameters( $loaded ) ) {
+				throw new RuntimeException( 'H5P filterParameters failed.' );
+			}
 		} catch ( Throwable $e ) {
-			unset( $e ); // Saved already; H5P filters the parameters on first render.
+			unset( $e ); // Saved already; the creator shows a warning instead of the success message.
+			$this->filter_failures[ (int) $content_id ] = true;
 		}
 
 		/**

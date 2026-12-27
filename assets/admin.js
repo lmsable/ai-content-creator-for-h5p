@@ -117,6 +117,7 @@
 				return;
 			}
 			$( 'accfh-prompt' ).value = j.data.prompt;
+			$( 'accfh-manual' ).hidden = true;
 			window.history.replaceState( null, '', '#lang=' + lang );
 			$( 'accfh-prompt-box' ).hidden = false;
 			$( 'accfh-remind' ).hidden = sourceMode() !== 'file';
@@ -126,6 +127,9 @@
 
 	$( 'accfh-copy' ).addEventListener( 'click', function () {
 		var ta = $( 'accfh-prompt' );
+		var manual = $( 'accfh-manual' );
+		manual.hidden = true;
+		$( 'accfh-copied' ).hidden = true;
 		function show() {
 			$( 'accfh-copied' ).hidden = false;
 			setTimeout( function () {
@@ -134,8 +138,15 @@
 		}
 		function legacy() {
 			ta.select();
-			document.execCommand( 'copy' );
-			show();
+			try {
+				if ( document.execCommand( 'copy' ) ) {
+					show();
+					return;
+				}
+			} catch ( error ) {
+				// The browser may block clipboard access.
+			}
+			manual.hidden = false;
 		}
 		if ( navigator.clipboard && navigator.clipboard.writeText ) {
 			navigator.clipboard.writeText( ta.value ).then( show, legacy );
@@ -160,7 +171,8 @@
 			box.hidden = false;
 			if ( j.success ) {
 				var d = j.data;
-				box.innerHTML = '<div class="accfh-ok"><p><strong>' + esc( cfg.i18n.created ) + '</strong> ' +
+				var statusClass = d.warning ? 'notice notice-warning inline' : 'accfh-ok';
+				box.innerHTML = '<div class="' + statusClass + '"><p><strong>' + esc( d.warning || cfg.i18n.created ) + '</strong> ' +
 					esc( d.title ) + ' (ID ' + parseInt( d.id, 10 ) + ')</p>' +
 					'<p>' + esc( cfg.i18n.shortcode ) + ' <code>' + esc( d.shortcode ) + '</code></p>' +
 					'<p><a class="button button-primary" id="accfh-view" href="' + esc( d.view_url ) + '">' + esc( cfg.i18n.preview ) + '</a> ' +

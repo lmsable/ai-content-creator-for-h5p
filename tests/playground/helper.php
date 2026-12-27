@@ -2,7 +2,8 @@
 /**
  * Test harness only: creates the editor test user (?user=1), sets the "restricted"
  * flag of a library (?lib=H5P.TrueFalse&restricted=1|0) and returns the saved
- * parameters of a content (?content=N).
+ * parameters of a content (?content=N). ?unreadable=1|0 switches a must-use plugin that makes
+ * H5P fail to read back a content whose pasted JSON contains "ACCFH-UNREADABLE".
  *
  * @package AiContentCreatorForH5P
  */
@@ -33,6 +34,28 @@ if ( isset( $_GET['lib'] ) ) {
 		array( 'restricted' => empty( $_GET['restricted'] ) ? 0 : 1 ),
 		array( 'name' => (string) $_GET['lib'] )
 	);
+}
+if ( isset( $_GET['unreadable'] ) ) {
+	$mu_file = WPMU_PLUGIN_DIR . '/accfh-unreadable.php';
+	if ( empty( $_GET['unreadable'] ) ) {
+		wp_delete_file( $mu_file );
+	} else {
+		wp_mkdir_p( WPMU_PLUGIN_DIR );
+		file_put_contents(
+			$mu_file,
+			<<<'PHP'
+<?php
+add_filter(
+	'query',
+	function ( $query ) {
+		$unreadable = isset( $_POST['payload'] ) && false !== strpos( $_POST['payload'], 'ACCFH-UNREADABLE' );
+		return $unreadable && preg_match( '/^\s*SELECT\s+hc\.id\s.*hc\.parameters/is', $query ) ? 'SELECT 1 AS id WHERE 1 = 0' : $query;
+	}
+);
+PHP
+		);
+	}
+	$out['unreadable'] = file_exists( $mu_file );
 }
 if ( isset( $_GET['content'] ) ) {
 	global $wpdb;
