@@ -4,7 +4,7 @@ Tags: h5p, ai, chatgpt, e-learning, quiz
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -99,6 +99,11 @@ No. It is an independent add-on for the H5P plugin and is not affiliated with or
 
 == Changelog ==
 
+= 1.0.5 =
+* If the chat corrects its answer without a code block, the corrected JSON is used instead of the first one. Other JSON pasted after the answer is ignored.
+* If H5P saves the content but cannot prepare its preview, a warning is shown instead of the success message.
+* If the browser blocks copying the prompt, the text is selected and you are asked to copy it manually.
+
 = 1.0.4 =
 * Words separated only by a line break or a paragraph tag no longer run together in answers, feedback and tips. Empty lines and line breaks in plain text are kept.
 * Fill in the Blanks: empty blanks, bullets and multiplication written with asterisks are reported before saving. More answers that H5P would split are reported too, for example 9:00-17:00, W/m2 or TCP/IP.
@@ -126,6 +131,9 @@ No. It is an independent add-on for the H5P plugin and is not affiliated with or
 * First public release: Multiple Choice, True/False Question, Fill in the Blanks, Dialog Cards and Accordion.
 
 == Upgrade Notice ==
+
+= 1.0.5 =
+Uses the corrected JSON when the chat answers more than once, and warns when H5P cannot prepare the preview.
 
 = 1.0.4 =
 Fixes joined words, accidental blanks and reading the JSON answer from longer chat text.

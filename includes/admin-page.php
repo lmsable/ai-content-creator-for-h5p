@@ -199,6 +199,7 @@ function accfh_render_admin_page() {
 				<p class="accfh-actions">
 					<button type="button" class="button" id="accfh-copy"><?php esc_html_e( 'Copy to clipboard', 'lmsable-ai-content-creator-for-h5p' ); ?></button>
 					<button type="button" class="button" id="accfh-download"><?php esc_html_e( 'Download as .md', 'lmsable-ai-content-creator-for-h5p' ); ?></button>
+					<span id="accfh-manual" role="status" hidden><?php esc_html_e( 'Copy the selected text manually (Ctrl+C or Cmd+C).', 'lmsable-ai-content-creator-for-h5p' ); ?></span>
 					<span id="accfh-copied" role="status" hidden><?php esc_html_e( 'Copied.', 'lmsable-ai-content-creator-for-h5p' ); ?></span>
 				</p>
 				<div id="accfh-remind" class="accfh-hintbox" hidden><?php esc_html_e( 'Remember to attach the source document (PDF, DOCX...) to the chat conversation. Without it the chatbot cannot read the material.', 'lmsable-ai-content-creator-for-h5p' ); ?></div>
