@@ -4,7 +4,7 @@ Tags: h5p, ai, chatgpt, e-learning, quiz
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.5
+Stable tag: 1.0.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -30,17 +30,17 @@ It works in three steps:
 
 = Content language =
 
-The content can be generated in English, Polish, Czech, German, Spanish, French, Italian, Dutch, Norwegian (Bokmal), Portuguese (Brazil), Swedish or Ukrainian. Exercise buttons (such as "Check") follow the content language when the matching H5P library translations are installed. The prompt itself is written in English, Polish or Czech.
+The content can be generated in English, Polish, Czech, German, Spanish, French, Italian, Dutch, Norwegian (Bokmal), Portuguese (Brazil), Swedish or Ukrainian. Exercise buttons (such as "Check") follow the content language when the matching H5P library translation is installed. If it is missing, the plugin says so after saving. The prompt itself is written in English, Polish or Czech.
 
 = Requirements =
 
 * The official [H5P plugin](https://wordpress.org/plugins/h5p/), active.
-* The H5P content types you want to create, installed in H5P (H5P Content > Add New > Get, or H5P Content > Libraries > Upload). If a type is missing, the plugin tells you which one to install.
+* The H5P content types you want to create, installed in H5P (H5P Content > Add New > Get, or H5P Content > Libraries > Upload). Types that are not installed are marked in the list.
 * A chatbot account of your own (any provider).
 
 = Privacy =
 
-The plugin does not call any AI service or other external server, does not load external scripts or fonts and does not send any data anywhere. You copy the prompt to your chatbot yourself, so what you share with the chatbot provider is under your control and covered by that provider's terms. The plugin stores nothing except the H5P content you create, which is saved by the H5P plugin like content created in the H5P editor.
+The plugin does not call any AI service or other external server, does not load external scripts or fonts and does not send any data anywhere. You copy the prompt to your chatbot yourself, so what you share with the chatbot provider is under your control and covered by that provider's terms. The plugin stores the H5P content you create, which is saved by the H5P plugin like content created in the H5P editor. For one hour it also keeps the ID of the content you have just saved, so that repeating the request does not create a second copy. The brief you type and the answer you paste stay in your browser tab until you close it.
 
 = More from LMSable =
 
@@ -75,9 +75,9 @@ No. The plugin ignores code fences and text before or after the JSON object.
 
 The plugin lists every problem, for example "too few items" or a missing field. Copy the list into the same chat and ask for a corrected JSON.
 
-= It says a library is not installed. =
+= A content type is grayed out in the list. =
 
-Install that H5P content type in H5P Content > Add New (select it and click Get), then create the content again.
+It is not installed in H5P, or it is restricted on your site. To install it, go to H5P Content > Add New, select it and click Get. Then reload the creator.
 
 = Who can use the creator? =
 
@@ -98,6 +98,23 @@ No. It is an independent add-on for the H5P plugin and is not affiliated with or
 3. The created flashcards on the front end.
 
 == Changelog ==
+
+= 1.0.6 =
+* A second click, or a retry within an hour after a lost connection, returns the content that was already saved instead of a second copy. Errors of the server and of the connection have separate messages.
+* If another plugin fails after the content is saved, you get the saved content and a note instead of an error.
+* Fill in the Blanks: more answers that H5P would mark as wrong are reported before saving, for example HTTP/2, PL/SQL, mg/dl or C:. A time is allowed in the tip. A gap that would accept an empty field, for example /home, is reported too. Short answers with "/", for example A/B, are listed after saving as alternatives, so you can check them.
+* Fill in the Blanks: single line breaks in the text are kept.
+* Multiple Choice: repeated answers are reported before saving. If all answers are marked as correct, you are told about it after saving.
+* "True" and "False" with a capital letter are accepted. A value that is not text, where text is required, has its own message.
+* JSON errors name the cause: a cut-off answer, typographic quotes or a comma before a closing bracket.
+* A corrected answer is found also after a long broken draft.
+* Titles longer than the H5P editor accepts are reported before saving. HTML tags in a title are always kept as plain text.
+* The language of the exercise buttons is visible in step 2. If H5P has no translation of a content type, you are told about it.
+* The brief and the pasted answer survive a page reload. A note appears when the prompt no longer matches the brief.
+* Content types that are not installed or are restricted are marked in the list, before you use the chat.
+* Accessibility: errors are linked to their fields, the keyboard focus is not lost, Enter in the topic generates the prompt, messages are marked for screen readers, animations respect the reduced motion setting, texts and buttons keep enough contrast in all admin color schemes.
+* The preview and the editor open in a new tab. New button: Copy shortcode.
+* Fidelity to the source has three positions, one for each kind of instruction, and is shown only with source material.
 
 = 1.0.5 =
 * If the chat corrects its answer without a code block, the corrected JSON is used instead of the first one. Other JSON pasted after the answer is ignored.
@@ -131,6 +148,9 @@ No. It is an independent add-on for the H5P plugin and is not affiliated with or
 * First public release: Multiple Choice, True/False Question, Fill in the Blanks, Dialog Cards and Accordion.
 
 == Upgrade Notice ==
+
+= 1.0.6 =
+A repeated request no longer creates a second copy, and more gaps that H5P could not grade are reported before saving.
 
 = 1.0.5 =
 Uses the corrected JSON when the chat answers more than once, and warns when H5P cannot prepare the preview.

@@ -1,0 +1,11 @@
+{
+  "schema": "h5p-ai/v1",
+  "type": "blanks",
+  "title": "Names and units with a separator",
+  "instruction": "Fill in the gaps.",
+  "blocks": [
+    { "text_with_blanks": "The newer protocol is *HTTP/2*." },
+    { "text_with_blanks": "Oracle uses *PL/SQL*, glucose is measured in *mg/dl*." },
+    { "text_with_blanks": "The system is on the drive *C:*." }
+  ]
+}

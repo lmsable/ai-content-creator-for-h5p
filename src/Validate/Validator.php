@@ -32,6 +32,11 @@ final class Validator {
 	const SCHEMA    = 'h5p-ai/v1';
 
 	/**
+	 * Longest title that the H5P editor accepts, in bytes.
+	 */
+	const MAX_TITLE_BYTES = 255;
+
+	/**
 	 * Messages of the current locale.
 	 *
 	 * @var array
@@ -106,11 +111,14 @@ final class Validator {
 	private static function lastObject( string $raw, bool $any_schema = false ): ?array {
 		$found  = null;
 		$offset = 0;
-		// The limit only protects against text that consists of thousands of objects.
-		for ( $i = 0; $i < 30 && preg_match( '/\{\s*"/', $raw, $m, PREG_OFFSET_CAPTURE, $offset ); $i++ ) {
-			$start  = $m[0][1];
-			$object = self::balancedObject( $raw, $start );
-			$data   = null === $object ? null : json_decode( $object, true );
+		// The budget only protects against text with thousands of unclosed objects. It counts the
+		// characters read, not the objects: a rejected draft with 50 flashcards has 51 of them.
+		$budget = 8 * self::MAX_INPUT;
+		while ( $budget > 0 && preg_match( '/\{\s*"/', $raw, $m, PREG_OFFSET_CAPTURE, $offset ) ) {
+			$start   = $m[0][1];
+			$object  = self::balancedObject( $raw, $start );
+			$budget -= null === $object ? strlen( $raw ) - $start : strlen( $object );
+			$data    = null === $object ? null : json_decode( $object, true );
 			if ( is_array( $data ) ) {
 				$schema = $data['schema'] ?? null;
 				$found  = self::SCHEMA === $schema || ( $any_schema && null !== $schema ) ? $data : $found;
@@ -175,6 +183,28 @@ final class Validator {
 	}
 
 	/**
+	 * Message key that names the most likely reason why the JSON cannot be read.
+	 *
+	 * @param string $raw Pasted text.
+	 */
+	private static function parseErrorKey( string $raw ): string {
+		if ( ! preg_match( '/\{\s*["\x{201C}-\x{201F}]/u', $raw, $m, PREG_OFFSET_CAPTURE ) ) {
+			return 'json_parse_error';
+		}
+		if ( '"' !== substr( $m[0][0], -1 ) ) {
+			return 'json_curly_quotes';
+		}
+		$object = self::balancedObject( $raw, $m[0][1] );
+		if ( null === $object ) {
+			return 'json_incomplete';
+		}
+		if ( preg_match( '/["\]}el\d]\s*,\s*[}\]]/', $object ) ) {
+			return 'json_trailing_comma';
+		}
+		return preg_match( '/"\s*[:,]\s*[\x{201C}-\x{201F}]|[\[{]\s*[\x{201C}-\x{201F}]/u', $object ) ? 'json_curly_quotes' : 'json_parse_error';
+	}
+
+	/**
 	 * Message by key (current locale, English fallback).
 	 *
 	 * @param string $key Key.
@@ -206,9 +236,10 @@ final class Validator {
 		if ( null !== $answer && '' === trim( $answer ) ) {
 			throw new ValidationException( array(), self::msg( 'prompt_pasted' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Not output here; escaped where it is displayed.
 		}
-		$data = self::decode( null === $answer ? $raw : $answer );
+		$answer = $answer ?? $raw;
+		$data   = self::decode( $answer );
 		if ( null === $data ) {
-			throw new ValidationException( array(), self::msg( 'json_parse_error' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Not output here; escaped where it is displayed.
+			throw new ValidationException( array(), self::msg( self::parseErrorKey( $answer ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Not output here; escaped where it is displayed.
 		}
 		if ( ! isset( $data['schema'] ) || self::SCHEMA !== $data['schema'] ) {
 			throw new ValidationException( array(), self::msg( 'schema_missing' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Not output here; escaped where it is displayed.
@@ -221,6 +252,12 @@ final class Validator {
 
 		$errors = array();
 		$title  = self::vString( $data, 'title', 3, 150, $errors, self::msg( 'lbl_title' ) );
+		$saved  = Text::title( $title );
+		if ( ! $errors && strlen( $saved ) > self::MAX_TITLE_BYTES ) {
+			// The H5P editor counts bytes, so a Cyrillic title may be too long with 130 letters.
+			$fits     = mb_strlen( (string) preg_replace( '/[\x00-\x7F\xC0-\xFF][\x80-\xBF]*$/D', '', substr( $saved, 0, self::MAX_TITLE_BYTES + 1 ) ), 'UTF-8' );
+			$errors[] = sprintf( self::msg( 'title_too_long_editor' ), self::msg( 'lbl_title' ), $fits );
+		}
 
 		switch ( $type ) {
 			case 'multichoice':
@@ -246,7 +283,7 @@ final class Validator {
 		}
 		$clean['schema'] = self::SCHEMA;
 		$clean['type']   = $type;
-		$clean['title']  = Text::title( $title );
+		$clean['title']  = $saved;
 		return $clean;
 	}
 
@@ -263,6 +300,10 @@ final class Validator {
 	 */
 	private static function vString( array $data, $key, $min, $max, array &$errors, $label, $required = true ): string {
 		$val = isset( $data[ $key ] ) ? $data[ $key ] : '';
+		if ( $required && ( is_bool( $val ) || is_array( $val ) ) ) {
+			$errors[] = sprintf( self::msg( 'field_not_text' ), $label );
+			return '';
+		}
 		// Chatbots write numeric answers without quotes ("text": 42).
 		$val = is_string( $val ) || is_int( $val ) || is_float( $val ) ? trim( (string) $val ) : '';
 		$len = mb_strlen( Html::visibleText( $val ) );
@@ -318,7 +359,8 @@ final class Validator {
 	}
 
 	/**
-	 * Boolean field: true/false, the strings "true"/"false" or the numbers 1/0.
+	 * Boolean field: true/false, the strings "true"/"false" (in any case, e.g. "True" as in
+	 * Python) or the numbers 1/0.
 	 * Anything else is an error; a missing key gives $default.
 	 *
 	 * @param array    $data    Source.
@@ -331,7 +373,7 @@ final class Validator {
 		if ( ! array_key_exists( $key, $data ) ) {
 			return $default;
 		}
-		$v = $data[ $key ];
+		$v = is_string( $data[ $key ] ) ? strtolower( trim( $data[ $key ] ) ) : $data[ $key ];
 		if ( is_bool( $v ) ) {
 			return $v;
 		}
@@ -390,6 +432,9 @@ final class Validator {
 					$errors[] = sprintf( self::msg( 'blanks_asterisk_misuse' ), $where, trim( $blank ) );
 				} elseif ( self::hasSeparatorInAnswer( $blank ) ) {
 					$errors[] = sprintf( self::msg( 'blanks_answer_separator' ), $where, $blank );
+				} elseif ( preg_match( '~(?:^|/)\s*(?:/|$)~', explode( ':', $blank )[0] ) ) {
+					// "/home" or "yes/": H5P would accept an empty field.
+					$errors[] = sprintf( self::msg( 'blanks_answer_part_empty' ), $where, $blank );
 				}
 			}
 		}
@@ -398,23 +443,60 @@ final class Validator {
 	/**
 	 * Whether ":" or "/" is clearly part of the answer: a time (8:30, 9:00-17:00) or ratio, a web
 	 * address, a drive (C:\), a fraction or date (1/2), a unit (km/h, W/m2) or a fixed name (TCP/IP).
-	 * H5P reads everything after the first ":" as the hint, then splits the rest at "/", so it would split such an answer, so the
-	 * learner could never enter it correctly. Other uses are the hint and alternatives notation.
+	 * H5P reads everything after the first ":" as the hint and splits the rest at "/", so the
+	 * learner could never enter such an answer correctly. Other uses are the hint and alternatives
+	 * notation. The lists hold common cases only.
 	 *
 	 * @param string $blank Text between the asterisks.
 	 */
 	private static function hasSeparatorInAnswer( string $blank ): bool {
-		if ( preg_match( '~^\s*\d+:\d+\s*(?:[ap]\.?m\.?)?\s*(?:$|[:/])~i', $blank ) || preg_match( '~^\s*(?:https?://|mailto:|[a-z]:\\\\)|(?<!\d)\d{1,2}:[0-5]\d(?!\d)~i', $blank ) ) {
+		// Only the first ":" splits the answer, so a time in the hint (*noon:12:00*) is correct.
+		// "C:/dir" is a drive, but *x:/ks/* is a letter with its pronunciation as the hint.
+		if ( preg_match( '~^\s*\d+:\d+\s*(?:[ap]\.?m\.?)?\s*(?:$|[:/])~i', $blank ) || preg_match( '~^\s*(?:https?://|mailto:|[a-z]:(?:\\\\|/(?![^/\s]+/(?:\s|$))|\s*$))|^[^:]*(?<!\d)\d{1,2}:[0-5]\d(?!\d)~i', $blank ) ) {
 			return true;
 		}
 		$answers = explode( ':', $blank )[0];
+		if ( preg_match( '~^\s*[gl]/[gm]\s*$~', $answers ) ) {
+			return false; // Rather letters to choose from than a unit; remarks() lists them.
+		}
 		return 1 === preg_match( '~^\s*\d+(?:/\d+)+\s*$~', $answers )
-			|| 1 === preg_match( '~^\s*(?:TCP/IP|AC/DC|CI/CD|I/O|N/A|and/or)\s*$~i', $answers )
-			|| 1 === preg_match( '~(?:^|[\s\d/])(?:km|m|cm|mm|mi|m2|m3|m²|m³|kg|g|mg|µg|l|ml|kB|MB|GB|kb|Mb|Gb|mol|mmol|J|kJ|N|kN|W|kW|kWh)/(?:h|s|min|kg|l|ml|cm2|cm3|dm3|m2|m3|cm²|cm³|dm³|m²|m³)(?=$|[\s/])~u', $answers );
+			|| 1 === preg_match( '~^\s*(?:TCP/IP|AC/DC|CI/CD|I/O|N/A|and/or|HTTP/\d(?:\.\d)?|PL/SQL|OS/\d|C\+\+/CLI|w/o|c/o)\s*$~i', $answers )
+			|| 1 === preg_match( '~(?:^|[\s\d/])(?:(?:km|m|cm|mm|mi|ft)/(?:h|s|min|s2|s²)|(?:m2|m3|m²|m³|kg|g|mg|µg|ng|l|ml|bit|kbit|Mbit|Gbit|kB|MB|GB|kb|Mb|Gb|mol|mmol|µmol|IU|J|kJ|kcal|N|kN|W|kW|kWh|zł|PLN|EUR|USD|€|\$)/(?:h|s|min|kg|g|mol|l|ml|dl|m|cm2|cm3|dm3|m2|m3|cm²|cm³|dm³|m²|m³|szt))(?=$|[\s/.])~u', $answers );
 	}
 
 	/**
-	 * Multiple choice question: question + 2-5 answers, at least one correct.
+	 * Remarks about valid data that is saved anyway: a question with correct answers only, and
+	 * blanks whose "/" may be a part of the answer. H5P always reads it as "or", so for *A/B* the
+	 * learner has to enter "A" or "B".
+	 *
+	 * @param array  $data   Data returned by parse().
+	 * @param string $locale Message locale (en, pl, cs).
+	 * @return string[]
+	 */
+	public static function remarks( array $data, string $locale = 'en' ): array {
+		self::$messages = Lang::load( in_array( $locale, Lang::LOCALES, true ) ? $locale : 'en', 'validator' );
+		if ( 'multichoice' === ( $data['type'] ?? '' ) ) {
+			return in_array( false, array_column( $data['answers'], 'correct' ), true ) ? array() : array( self::msg( 'all_answers_correct' ) );
+		}
+		if ( 'blanks' !== ( $data['type'] ?? '' ) ) {
+			return array();
+		}
+		$remarks        = array();
+		foreach ( (array) $data['blocks'] as $i => $block ) {
+			preg_match_all( '/\*([^*:]+)(?::[^*]*)?\*/', Params::blanksPlainText( $block['text_with_blanks'] ), $m );
+			foreach ( $m[1] as $answer ) {
+				$parts = explode( '/', trim( $answer ) );
+				// "colour/color", "he/she" and "cat / dog" are clearly alternatives; "A/B" or "USA/US" may be one answer.
+				if ( count( $parts ) > 1 && preg_match( '~^(?:.{1,2}|[\p{Lu}\d]+)(?:/(?:.{1,2}|[\p{Lu}\d]+))+$~u', trim( $answer ) ) && ! preg_match( '~\s/|/\s~', $answer ) ) {
+					$remarks[] = sprintf( self::msg( 'blanks_remark_alternatives' ), sprintf( self::msg( 'lbl_n_block' ), $i + 1 ), trim( $answer ), implode( ', ', array_map( 'trim', $parts ) ) );
+				}
+			}
+		}
+		return $remarks;
+	}
+
+	/**
+	 * Multiple choice question: question + 2-5 different answers, at least one correct.
 	 *
 	 * @param array    $q      Source.
 	 * @param string[] $errors Collected errors.
@@ -427,6 +509,7 @@ final class Validator {
 		$answers           = self::vList( $q, 'answers', 2, 5, $errors, $where . self::msg( 'lbl_sub_answers' ) );
 		$correct           = 0;
 		$clean['answers']  = array();
+		$seen              = array(); // Answer as it will be saved => its number.
 		foreach ( $answers as $j => $a ) {
 			if ( ! is_array( $a ) ) {
 				$errors[] = sprintf( self::msg( 'answer_not_object' ), $where, $j + 1 );
@@ -436,6 +519,12 @@ final class Validator {
 			$is   = self::vBool( $a, 'correct', $errors, sprintf( self::msg( 'lbl_sub_n_answer' ), $where, $j + 1 ) );
 			if ( $is ) {
 				++$correct;
+			}
+			$saved = (string) preg_replace( '/\s+/u', ' ', Params::paragraph( $text ) );
+			if ( isset( $seen[ $saved ] ) ) {
+				$errors[] = sprintf( self::msg( 'answers_repeated' ), $where, $seen[ $saved ], $j + 1 );
+			} elseif ( '' !== $saved ) {
+				$seen[ $saved ] = $j + 1;
 			}
 			$clean['answers'][] = array(
 				'text'     => $text,

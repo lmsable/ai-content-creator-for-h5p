@@ -229,10 +229,10 @@ final class Params {
 			'correct'  => true === $q['correct'] ? 'true' : 'false',
 		);
 		$behaviour = array();
-		if ( ! empty( $q['feedback_correct'] ) ) {
+		if ( '' !== self::text( $q['feedback_correct'] ?? '' ) ) {
 			$behaviour['feedbackOnCorrect'] = self::text( $q['feedback_correct'] );
 		}
-		if ( ! empty( $q['feedback_wrong'] ) ) {
+		if ( '' !== self::text( $q['feedback_wrong'] ?? '' ) ) {
 			$behaviour['feedbackOnWrong'] = self::text( $q['feedback_wrong'] );
 		}
 		if ( $behaviour ) {
@@ -251,7 +251,7 @@ final class Params {
 		foreach ( (array) preg_split( self::EMPTY_LINE, self::blanksPlainText( $text ) ) as $part ) {
 			$part = trim( (string) $part );
 			if ( '' !== $part ) {
-				$html .= '<p>' . Html::esc( $part ) . '</p>';
+				$html .= '<p>' . self::lineBreaks( Html::esc( $part ) ) . '</p>';
 			}
 		}
 		return $html;

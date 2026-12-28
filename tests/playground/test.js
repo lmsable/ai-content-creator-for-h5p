@@ -168,6 +168,8 @@ const TYPES = {
   await Promise.all([ep.waitForNavigation({ timeout: 120000 }), ep.click('#wp-submit')]);
   await ep.goto(`${BASE}/wp-admin/admin.php?page=accfh-creator`, { waitUntil: 'networkidle', timeout: 120000 });
   log('restricted: editor can open the creator', await ep.locator('#accfh-create').count() === 1, ep.url());
+  const option = await ep.$eval('#accfh-type option[value="truefalse"]', (e) => [e.disabled, e.textContent.trim()]);
+  log('restricted: the type is marked in the list', option[0] === true && /restricted/.test(option[1]), JSON.stringify(option));
   if (await ep.locator('#accfh-create').count()) {
     await ep.fill('#accfh-payload', fs.readFileSync(path.join(FIX, 'truefalse.json'), 'utf8'));
     await ep.click('#accfh-create');
@@ -252,7 +254,7 @@ const TYPES = {
   const generate = async () => {
     await page.fill('#accfh-topic', 'Topic');
     await Promise.all([page.waitForResponse((r) => /admin-ajax/.test(r.url())), page.click('#accfh-gen')]);
-    await page.waitForSelector('#accfh-gen:not([disabled])');
+    await page.waitForSelector('#accfh-gen:not([aria-disabled])');
     await page.waitForSelector('#accfh-prompt-box:not([hidden])');
   };
   await generate();
@@ -311,7 +313,7 @@ const TYPES = {
   await page.waitForSelector('#accfh-result .accfh-ok', { timeout: 60000 });
   page.off('request', countCreate);
   log('double click sends one create request', createRequests === 1, 'requests=' + createRequests);
-  log('create button works again after the answer', await page.locator('#accfh-create').isEnabled(), '');
+  log('create button works again after the answer', await page.locator('#accfh-create').getAttribute('aria-disabled') === null && await page.locator('#accfh-create').isEnabled(), '');
 
   // Logged out in another tab: admin-ajax.php answers "0".
   const octx = await browser.newContext({ storageState: await ctx.storageState() });
@@ -327,6 +329,146 @@ const TYPES = {
   await octx.close();
   take();
 
+  // Repeating the same answer returns the saved content instead of a second copy.
+  await openCreator();
+  const unique = 'Saved once ' + Date.now();
+  const firstText = await create(tf(unique), 'en');
+  await page.click('#accfh-create');
+  await page.waitForFunction(() => /already saved/.test(document.getElementById('accfh-result').textContent), null, { timeout: 60000 }).catch(() => {});
+  const againText = await page.locator('#accfh-result').innerText();
+  log('second click after saving returns the same content', /already saved/.test(againText) && !!createdId(firstText) && createdId(againText) === createdId(firstText), againText.replace(/\s+/g, ' ').slice(0, 120));
+  await page.reload({ waitUntil: 'networkidle' });
+  log('a saved answer is not kept for the next exercise', !!createdId(firstText) && await page.inputValue('#accfh-payload') === '', '');
+  await openCreator();
+  const goneText = await create(tf(unique + ' deleted'), 'en');
+  await helper(`delete=${createdId(goneText)}`);
+  await page.click('#accfh-create');
+  await page.waitForFunction((id) => { const m = /\(ID (\d+)\)/.exec(document.getElementById('accfh-result').textContent); return m && m[1] !== id; }, createdId(goneText), { timeout: 60000 }).catch(() => {});
+  const newText = await page.locator('#accfh-result').innerText();
+  log('a deleted content is created again', /Created H5P content/.test(newText) && createdId(newText) !== createdId(goneText), newText.replace(/\s+/g, ' ').slice(0, 120));
+
+  // Another plugin fails after saving.
+  await helper('unreadable=1');
+  await openCreator();
+  const listenerText = await create(tf('ACCFH-LISTENER'), 'en');
+  await helper('unreadable=0');
+  log('listener error: the content is reported as saved, with a note', !!createdId(listenerText) && /Another plugin reported an error/.test(listenerText), listenerText.replace(/\s+/g, ' ').slice(0, 260));
+
+  // The answer of the server is lost after the content was saved, then the user tries again.
+  await openCreator();
+  take();
+  const ajax = '**/admin-ajax.php';
+  let lostId = null;
+  await page.route(ajax, async (route) => {
+    if (!/accfh_create/.test(route.request().postData() || '')) { return route.fallback(); }
+    const response = await route.fetch();
+    lostId = String((await response.json()).data.id);
+    return route.abort();
+  });
+  await page.selectOption('#accfh-lang', 'en');
+  await page.selectOption('#accfh-create-lang', 'de');
+  const lostText = await create(tf(unique + ' lost'));
+  await page.unroute(ajax);
+  log('lost answer: message about the connection', /No answer from the server/.test(lostText), lostText);
+  await page.reload({ waitUntil: 'networkidle' });
+  log('language of the buttons kept after a reload', await page.inputValue('#accfh-create-lang') === 'de', await page.inputValue('#accfh-create-lang'));
+  await page.click('#accfh-create');
+  await page.waitForSelector('#accfh-result:not([hidden]) > div', { timeout: 60000 });
+  const retryText = await page.locator('#accfh-result').innerText();
+  log('lost answer: the retry (also after a reload) returns the saved content', !!lostId && createdId(retryText) === lostId, `${lostId} ${retryText.replace(/\s+/g, ' ').slice(0, 120)}`);
+  await page.route(ajax, (route) => route.fulfill({ status: 503, contentType: 'text/html', body: '<h1>Maintenance</h1>' }));
+  await openCreator();
+  const serverText = await create(tf(unique + ' 503'), 'en');
+  await page.unroute(ajax);
+  log('server error: message with the HTTP status', /returned an error \(503\)/.test(serverText), serverText);
+  await page.route(ajax, (route) => route.fulfill({ status: 403, contentType: 'application/json', body: '{"error":"blocked"}' }));
+  await openCreator();
+  const firewallText = await create(tf(unique + ' 403'), 'en');
+  await page.unroute(ajax);
+  log('firewall answer in JSON: message with the HTTP status, the JSON is not marked as wrong', /returned an error \(403\)/.test(firewallText) && await page.getAttribute('#accfh-payload', 'aria-invalid') === null, firewallText);
+  take();
+
+  // Fill in the Blanks: a time in the tip, alternatives to check and a single line break.
+  const blanks = (text, title) => JSON.stringify({ schema: 'h5p-ai/v1', type: 'blanks', title: title || 'Blanks', instruction: 'Fill in the gaps.', blocks: [{ text_with_blanks: text }] });
+  await openCreator();
+  const hintText = await create(blanks('We meet at *noon:12:00*.\nThen we compare *A/B* with *he/she*.'), 'en');
+  const hintId = createdId(hintText);
+  const hp = hintId ? (await helper(`content=${hintId}`)).params : null;
+  log('blanks: a time in the tip is accepted, a line break is kept', hp && hp.questions[0] === '<p>We meet at *noon:12:00*.<br>Then we compare *A/B* with *he/she*.</p>', hp ? JSON.stringify(hp.questions) : hintText);
+  log('blanks: a remark lists alternatives that may be one answer', /"A\/B" as "or" and accepts each of these answers: A, B/.test(hintText) && !/he\/she/.test(hintText), hintText.replace(/\s+/g, ' ').slice(-220));
+
+  const lettersText = await create(blanks('The letter *x:/ks/* is not *l/g*.', 'Letters'), 'en');
+  log('blanks: pronunciation as the tip and letters as alternatives are accepted', !!createdId(lettersText) && /"l\/g" as "or"/.test(lettersText), lettersText.replace(/\s+/g, ' ').slice(-220));
+
+  // Multiple choice: "True"/"False" as in Python, repeated answers, correct answers only, a wrong value type.
+  const choice = (...answers) => JSON.stringify({ schema: 'h5p-ai/v1', type: 'multichoice', title: 'Choice', question: 'Which one?', answers: answers.map(([text, correct]) => ({ text, correct })) });
+  for (const [name, payload, re] of [
+    ['"True" and "False" are read as true and false', choice(['Paris', 'True'], ['Rome', 'False']), /Created H5P content: Choice \(ID \d+\)(?![\s\S]*All answers)/],
+    ['repeated answers are reported', choice(['Paris', true], ['Rome', false], ['Paris', false]), /answers 1 and 3 are the same/],
+    ['a remark says that all answers are correct', choice(['Paris', true], ['Rome', true]), /Choice \(ID \d+\)[\s\S]*All answers are marked as correct/],
+    ['a list instead of text is named', choice([['Paris'], true], ['Rome', false]), /answer 1: must be text/],
+  ]) {
+    await openCreator();
+    const text = await create(payload, 'en');
+    log(`multiple choice: ${name}`, re.test(text), text.replace(/\s+/g, ' ').slice(0, 220));
+  }
+
+  // The brief: errors point to their field, Enter generates the prompt, the prompt can be outdated.
+  await page.evaluate(() => sessionStorage.clear());
+  await openCreator();
+  const field = (id) => page.$eval('#' + id, (e) => ({ focus: document.activeElement === e, invalid: e.getAttribute('aria-invalid'), by: e.getAttribute('aria-describedby') || '', text: document.getElementById('accfh-msg1').textContent }));
+  await page.click('#accfh-gen');
+  let state = await field('accfh-topic');
+  log('brief: an empty topic is marked and focused', state.focus && state.invalid === 'true' && /accfh-msg1/.test(state.by) && /enter a topic/.test(state.text), JSON.stringify(state));
+  await page.fill('#accfh-topic', 'Topic');
+  await page.fill('#accfh-count', '100');
+  await page.click('#accfh-gen');
+  state = await field('accfh-count');
+  log('brief: a number out of range is reported', state.focus && state.invalid === 'true' && /from 2 to 5/.test(state.text), JSON.stringify(state));
+  await page.fill('#accfh-count', '');
+  await page.check('input[name="accfh-source-mode"][value="text"]');
+  await page.click('#accfh-gen');
+  state = await field('accfh-source');
+  log('brief: chosen but empty source material is reported', state.focus && state.invalid === 'true' && /Paste the source/.test(state.text), JSON.stringify(state));
+  await page.evaluate(() => sessionStorage.clear());
+  await openCreator();
+  await page.fill('#accfh-topic', 'Topic');
+  await page.press('#accfh-topic', 'Enter');
+  await page.waitForSelector('#accfh-prompt-box:not([hidden])', { timeout: 30000 });
+  log('brief: Enter in the topic generates the prompt', await page.locator('#accfh-stale').isHidden(), '');
+  await page.fill('#accfh-topic', 'Another topic');
+  log('brief: a changed brief marks the prompt as outdated', await page.locator('#accfh-stale').isVisible(), '');
+  await page.reload({ waitUntil: 'networkidle' });
+  log('brief: kept after a reload', await page.inputValue('#accfh-topic') === 'Another topic', '');
+  await page.evaluate(() => { const key = 'accfh-brief'; const data = JSON.parse(sessionStorage.getItem(key) || '{}'); data.user = '999'; sessionStorage.setItem(key, JSON.stringify(data)); });
+  await page.reload({ waitUntil: 'networkidle' });
+  log('brief: not shown to another user in the same tab', await page.inputValue('#accfh-topic') === '', '');
+  await page.evaluate(() => sessionStorage.clear());
+  take();
+
+  // JSON errors name the cause; a corrected answer is found after a long broken draft.
+  const okJson = tf('Good answer');
+  const cards = { schema: 'h5p-ai/v1', type: 'dialog-cards', title: 'Draft', description: 'd', cards: Array.from({ length: 50 }, (_, i) => ({ front: 'f' + i, back: 'b' + i })) };
+  const draft = fenced(JSON.stringify(cards).replace('"title":"Draft"', '"title":"Draft",,'));
+  for (const [name, payload, re] of [
+    ['cut-off answer', okJson.slice(0, -20), /ends before the JSON is complete/],
+    ['curly quotes', okJson.replace(/"/g, '\u201d'), /curly quotes/],
+    ['comma before a closing bracket', okJson.slice(0, -1) + ',}', /comma right before a closing bracket/],
+    ['corrected answer after a draft with 50 broken cards', draft + 'Corrected:\n' + okJson, /Good answer \(ID/],
+    ['title too long for the H5P editor', tf('\u042f'.repeat(140)), /too long for the H5P editor\. Shorten it to 127 characters/],
+    ['blank that accepts an empty field', blanks('The folder is */home*.'), /\*\/home\*[\s\S]*accept an empty field/],
+  ]) {
+    await openCreator();
+    const text = await create(payload, 'en');
+    log(`JSON error: ${name}`, re.test(text), text.replace(/\s+/g, ' ').slice(0, 160));
+  }
+  take();
+
+  // A tag in a title is saved as plain text.
+  await openCreator();
+  const tagText = await create(tf('The <img src=x> tag, x < 5'), 'en');
+  log('title: a tag is kept as plain text', /The < img src=x> tag, x < 5 \(ID/.test(tagText), tagText.replace(/\s+/g, ' ').slice(0, 120));
+
   // Payloads that must be rejected with a clear message.
   const rejects = [
     ['invalid JSON', path.join(FIX, 'invalid.json'), /Failed to parse JSON/],
@@ -336,6 +478,7 @@ const TYPES = {
     ['"correct": "maybe"', path.join(FIX, 'truefalse-maybe.json'), /"correct" must be true or false/],
     ['bullets, multiplication and an empty blank', path.join(FIX, 'blanks-accidental.json'), /\*first thing\*[\s\S]*\*3 = 6 and 4\*[\s\S]*\*:hint\* has no answer/],
     ['opening hours, W/m2 and TCP/IP as blanks', path.join(FIX, 'blanks-separator-more.json'), /\*9:00-17:00\*[\s\S]*\*W\/m2\*[\s\S]*\*TCP\/IP\*/],
+    ['HTTP/2, PL/SQL, mg/dl and C: as blanks', path.join(FIX, 'blanks-separator-names.json'), /\*HTTP\/2\*[\s\S]*\*PL\/SQL\*[\s\S]*\*mg\/dl\*[\s\S]*\*C:\*/],
     ['"**" in a text with blanks', path.join(FIX, 'blanks-double-asterisk.json'), /double asterisks/],
   ];
   for (const extra of (process.env.EXTRA_REJECT || '').split(',').filter(Boolean)) {
@@ -353,7 +496,7 @@ const TYPES = {
 
   const debugLog = await (await page.request.get(`${BASE}/accfh-tests/debuglog.php`)).text();
   const lines = debugLog.split('\n').filter((l) => l.trim());
-  const ours = lines.filter((l) => /lmsable-ai-content-creator-for-h5p/.test(l));
+  const ours = lines.filter((l) => /lmsable-ai-content-creator-for-h5p/.test(l) && !/Test listener/.test(l));
   log('debug.log: no PHP warnings/notices from this plugin', ours.length === 0, JSON.stringify(ours.slice(0, 5)));
   log('debug.log: total lines (any source)', true, lines.length + ' ' + JSON.stringify(lines.slice(0, 5)));
 

@@ -40,7 +40,7 @@ final class Blanks {
 			'questions'       => $questions,
 			'overallFeedback' => Params::overallFeedback(),
 		);
-		if ( ! empty( $data['instruction'] ) ) {
+		if ( '' !== (string) ( $data['instruction'] ?? '' ) ) {
 			$params['text'] = Params::paragraph( $data['instruction'] );
 		}
 

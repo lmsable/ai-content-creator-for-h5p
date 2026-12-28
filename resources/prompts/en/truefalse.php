@@ -11,12 +11,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 return [
-	'task' => 'Create ONE true/false statement. The statement should test understanding of the topic, not memory of details — avoid trick questions based on a single word.',
+	'task' => 'Create ONE true/false statement. The statement should test understanding of the topic, not memory of details - avoid trick questions based on a single word.',
 
 	'rules' => [
 		'Field "correct" indicates whether the statement is TRUE (true) or FALSE (false).',
-		'Add both feedback fields: "feedback_correct" and "feedback_wrong" — 1-2 sentences each.',
-		'The statement should be unambiguous — no "usually", "sometimes", or double negatives.',
+		'Add both feedback fields: "feedback_correct" and "feedback_wrong" - 1-2 sentences each.',
+		'The statement should be unambiguous - no "usually", "sometimes", or double negatives.',
 	],
 
 	'schema' => '{
@@ -35,7 +35,7 @@ return [
   "title": "Passwords in remote work",
   "statement": "Storing a password in a password manager is more secure than remembering one simple password used everywhere.",
   "correct": true,
-  "feedback_correct": "Correct — a password manager lets you use a different strong password for every system.",
+  "feedback_correct": "Correct - a password manager lets you use a different strong password for every system.",
   "feedback_wrong": "One shared password means a breach of one service opens all others to attack."
 }',
 ];

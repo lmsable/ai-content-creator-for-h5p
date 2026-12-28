@@ -32,12 +32,14 @@ final class Text {
 	}
 
 	/**
-	 * Content title: plain text stored raw, like the H5P editor stores it (H5P escapes titles
-	 * on output). "<" and ">" (e.g. "x < 5") are kept instead of being saved as entities.
+	 * Content title: plain text stored raw, like the H5P editor stores it. "<" and ">" (e.g.
+	 * "x < 5") are kept instead of being saved as entities. A "<" that could open a tag is
+	 * followed by a space ("< div>"). Quotes are kept: escape the title in an HTML attribute.
 	 *
 	 * @param string $str Title.
 	 */
 	public static function title( string $str ): string {
-		return str_replace( array( '&lt;', '&gt;' ), array( '<', '>' ), self::normalize( $str ) );
+		$text = str_replace( array( '&lt;', '&gt;' ), array( '<', '>' ), self::normalize( $str ) );
+		return (string) preg_replace( '~<(?=[a-z/!?])~i', '< ', $text );
 	}
 }

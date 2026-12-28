@@ -16,8 +16,8 @@ return [
 	'rules' => [
 		'A blank is a word or short phrase in asterisks: *answer*. Alternative correct answers (including numbers and abbreviations, e.g., *two/2*) separated by slash. Hint after colon: *answer:hint*.',
 		'Never put a colon or a slash inside the answer itself: a time (8:30), a unit (km/h), a fraction (1/2) or a web address cannot be a blank, because H5P reads ":" as a hint and "/" as an alternative. Blank a different word or write the answer in words.',
-		'Use asterisks ONLY for blanks — no bold or bullet formatting with asterisks.',
-		'Do not use HTML tags in "text_with_blanks" — use plain text with blank notation.',
+		'Use asterisks ONLY for blanks - no bold or bullet formatting with asterisks.',
+		'Do not use HTML tags in "text_with_blanks" - use plain text with blank notation.',
 		'Answers should be short (1-3 words) and unambiguous in context.',
 	],
 

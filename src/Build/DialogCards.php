@@ -38,7 +38,7 @@ final class DialogCards {
 				'text'   => Params::paragraphCentered( $card['front'] ),
 				'answer' => Params::paragraphCentered( $card['back'] ),
 				'tips'   => array(
-					'front' => ! empty( $card['tip'] ) ? Params::text( $card['tip'] ) : '',
+					'front' => Params::text( $card['tip'] ?? '' ),
 					'back'  => '',
 				),
 			);
@@ -48,7 +48,7 @@ final class DialogCards {
 			Defaults::of( $row, $lang ),
 			array(
 				'title'       => '<p style="text-align: center;">' . Html::esc( Params::text( $data['title'] ) ) . '</p>',
-				'description' => ! empty( $data['description'] ) ? Params::paragraphCentered( $data['description'] ) : '',
+				'description' => Params::paragraphCentered( $data['description'] ?? '' ),
 				'dialogs'     => $dialogs,
 			)
 		);

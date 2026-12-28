@@ -16,8 +16,8 @@ return [
 	'rules' => [
 		'Mezera je slovo nebo krátká fráze v hvězdičkách: *odpověď*. Alternativní správné odpovědi (včetně čísel a zkratek, např. *dva/2*) oddělené lomítkem. Nápověda za dvojtečkou: *odpověď:nápověda*.',
 		'Nikdy nedávej dvojtečku ani lomítko přímo do odpovědi: čas (8:30), jednotka (km/h), zlomek (1/2) ani webová adresa nemohou být mezerou, protože H5P čte ":" jako nápovědu a "/" jako další variantu odpovědi. Vynech jiné slovo nebo napiš odpověď slovy.',
-		'Používej hvězdičky VÝHRADNĚ pro mezery — žádné tučné písmo ani seznamy hvězdičkami.',
-		'Nepoužívej HTML značky v „text_with_blanks" — čistý text s notací mezer.',
+		'Používej hvězdičky VÝHRADNĚ pro mezery - žádné tučné písmo ani seznamy hvězdičkami.',
+		'Nepoužívej HTML značky v „text_with_blanks" - čistý text s notací mezer.',
 		'Odpověď v mezeře má být krátká (1-3 slova) a jednoznačná v kontextu.',
 	],
 
