@@ -254,7 +254,7 @@ const TYPES = {
   const generate = async () => {
     await page.fill('#accfh-topic', 'Topic');
     await Promise.all([page.waitForResponse((r) => /admin-ajax/.test(r.url())), page.click('#accfh-gen')]);
-    await page.waitForSelector('#accfh-gen:not([disabled])');
+    await page.waitForSelector('#accfh-gen:not([aria-disabled])');
     await page.waitForSelector('#accfh-prompt-box:not([hidden])');
   };
   await generate();

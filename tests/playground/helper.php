@@ -39,7 +39,8 @@ if ( isset( $_GET['lib'] ) ) {
 if ( isset( $_GET['unreadable'] ) ) {
 	$mu_file = WPMU_PLUGIN_DIR . '/accfh-unreadable.php';
 	if ( empty( $_GET['unreadable'] ) ) {
-		wp_delete_file( $mu_file );
+		// Emptied, not deleted: Playground with several workers may fail to create a deleted file again.
+		file_put_contents( $mu_file, "<?php\n" );
 	} else {
 		wp_mkdir_p( WPMU_PLUGIN_DIR );
 		file_put_contents(
@@ -64,7 +65,7 @@ add_action(
 PHP
 		);
 	}
-	$out['unreadable'] = file_exists( $mu_file );
+	$out['unreadable'] = false !== strpos( (string) file_get_contents( $mu_file ), 'ACCFH-UNREADABLE' );
 }
 if ( isset( $_GET['delete'] ) ) {
 	global $wpdb;
