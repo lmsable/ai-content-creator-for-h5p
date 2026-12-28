@@ -2,8 +2,9 @@
 /**
  * Test harness only: creates the editor test user (?user=1), sets the "restricted"
  * flag of a library (?lib=H5P.TrueFalse&restricted=1|0) and returns the saved
- * parameters of a content (?content=N). ?unreadable=1|0 switches a must-use plugin that makes
- * H5P fail to read back a content whose pasted JSON contains "ACCFH-UNREADABLE".
+ * parameters of a content (?content=N). ?delete=N deletes a content. ?unreadable=1|0 switches a
+ * must-use plugin that makes H5P fail to read back a content whose pasted JSON contains
+ * "ACCFH-UNREADABLE" and fails in accfh_content_created for "ACCFH-LISTENER".
  *
  * @package AiContentCreatorForH5P
  */
@@ -52,10 +53,22 @@ add_filter(
 		return $unreadable && preg_match( '/^\s*SELECT\s+hc\.id\s.*hc\.parameters/is', $query ) ? 'SELECT 1 AS id WHERE 1 = 0' : $query;
 	}
 );
+add_action(
+	'accfh_content_created',
+	function () {
+		if ( isset( $_POST['payload'] ) && false !== strpos( $_POST['payload'], 'ACCFH-LISTENER' ) ) {
+			throw new RuntimeException( 'Test listener.' );
+		}
+	}
+);
 PHP
 		);
 	}
 	$out['unreadable'] = file_exists( $mu_file );
+}
+if ( isset( $_GET['delete'] ) ) {
+	global $wpdb;
+	$out['deleted'] = $wpdb->delete( $wpdb->prefix . 'h5p_contents', array( 'id' => (int) $_GET['delete'] ) );
 }
 if ( isset( $_GET['content'] ) ) {
 	global $wpdb;

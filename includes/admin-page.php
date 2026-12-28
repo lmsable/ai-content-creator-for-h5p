@@ -75,19 +75,31 @@ function accfh_enqueue_assets( $hook_suffix ) {
 		array(
 			'ajaxUrl'     => admin_url( 'admin-ajax.php' ),
 			'nonce'       => wp_create_nonce( 'accfh_admin' ),
-			'defaultLang' => accfh_default_content_lang(),
+			'user'        => (string) get_current_user_id(),
+			'maxInput'    => \LMSable\AiContentCreatorH5P\Validate\Validator::MAX_INPUT,
 			'countLabels' => $count_labels,
 			'bounds'      => $bounds,
 			'i18n'        => array(
-				'connection' => __( 'Connection error. Please try again.', 'lmsable-ai-content-creator-for-h5p' ),
+				'connection' => __( 'No answer from the server. Check your connection and try again. The same answer will not be saved twice.', 'lmsable-ai-content-creator-for-h5p' ),
+				/* translators: %d: HTTP status code, e.g. 500 */
+				'server'     => __( 'The server returned an error (%d). Try again in a moment. The same answer will not be saved twice.', 'lmsable-ai-content-creator-for-h5p' ),
+				'tooLarge'   => __( 'Pasted text is larger than 1 MB. This does not look like a valid chat response.', 'lmsable-ai-content-creator-for-h5p' ),
+				'topic'      => __( 'Please enter a topic. The prompt cannot be generated without it.', 'lmsable-ai-content-creator-for-h5p' ),
+				'source'     => __( 'Paste the source material or choose another option above.', 'lmsable-ai-content-creator-for-h5p' ),
+				/* translators: 1: minimum number, 2: maximum number */
+				'count'      => __( 'Enter a whole number from %1$d to %2$d, or leave the field empty.', 'lmsable-ai-content-creator-for-h5p' ),
 				'expired'    => __( 'Your session has expired. Copy your text, reload the page and try again.', 'lmsable-ai-content-creator-for-h5p' ),
 				'unknown'    => __( 'Unknown error.', 'lmsable-ai-content-creator-for-h5p' ),
 				'created'    => __( 'Created H5P content:', 'lmsable-ai-content-creator-for-h5p' ),
+				'existing'   => __( 'This answer is already saved as:', 'lmsable-ai-content-creator-for-h5p' ),
 				'shortcode'  => __( 'Shortcode to insert in a post or lesson:', 'lmsable-ai-content-creator-for-h5p' ),
 				'preview'    => __( 'Preview', 'lmsable-ai-content-creator-for-h5p' ),
 				'edit'       => __( 'Open in H5P Editor', 'lmsable-ai-content-creator-for-h5p' ),
+				'copy'       => __( 'Copy shortcode', 'lmsable-ai-content-creator-for-h5p' ),
+				'copied'     => __( 'Copied.', 'lmsable-ai-content-creator-for-h5p' ),
+				'newTab'     => __( '(opens in a new tab)', 'lmsable-ai-content-creator-for-h5p' ),
 				/* translators: 1: minimum number, 2: maximum number */
-				'range'      => __('Allowed: %1$d to %2$d. Leave empty for the default.', 'lmsable-ai-content-creator-for-h5p' ),
+				'range'      => __( 'Allowed: %1$d to %2$d. Leave empty for the default.', 'lmsable-ai-content-creator-for-h5p' ),
 			),
 		)
 	);
@@ -105,12 +117,14 @@ function accfh_render_admin_page() {
 		wp_die( esc_html__( 'The H5P plugin is not active.', 'lmsable-ai-content-creator-for-h5p' ) );
 	}
 	$default_lang = accfh_default_content_lang();
+	$unavailable  = accfh_unavailable_types();
+	$selected     = current( array_merge( array_diff( array_keys( accfh_type_labels() ), array_keys( $unavailable ) ), array( 'multichoice' ) ) );
 	?>
 	<div class="wrap accfh-wrap">
 		<h1><?php esc_html_e( 'LMSable AI Content Creator for H5P', 'lmsable-ai-content-creator-for-h5p' ); ?></h1>
-		<p class="accfh-sub"><?php esc_html_e( 'Create H5P content in three steps: fill in the brief and copy the prompt, paste it into your own ChatGPT, Claude or another chatbot, then paste the JSON answer in step 2. You can refine the created content in the regular H5P editor afterwards (for example, add images).', 'lmsable-ai-content-creator-for-h5p' ); ?></p>
+		<p class="accfh-sub"><?php esc_html_e( 'Fill in the brief in step 1, copy the prompt and paste it into your own ChatGPT, Claude or another chatbot. Then paste the JSON answer in step 2. You can refine the created content in the regular H5P editor afterwards (for example, add images).', 'lmsable-ai-content-creator-for-h5p' ); ?></p>
 
-		<div class="accfh-card">
+		<form class="accfh-card" id="accfh-brief" novalidate>
 			<h2><span class="accfh-step">1</span> <?php esc_html_e( 'Brief and prompt', 'lmsable-ai-content-creator-for-h5p' ); ?></h2>
 			<p class="accfh-card-desc"><?php esc_html_e( 'We will turn your answers into a ready prompt for the chat.', 'lmsable-ai-content-creator-for-h5p' ); ?></p>
 
@@ -119,9 +133,32 @@ function accfh_render_admin_page() {
 					<label for="accfh-type"><?php esc_html_e( 'Content type', 'lmsable-ai-content-creator-for-h5p' ); ?></label>
 					<select id="accfh-type">
 						<?php foreach ( accfh_type_labels() as $slug => $label ) : ?>
-							<option value="<?php echo esc_attr( $slug ); ?>"><?php echo esc_html( $label ); ?></option>
+							<option value="<?php echo esc_attr( $slug ); ?>" <?php selected( $slug, $selected ); ?> <?php disabled( isset( $unavailable[ $slug ] ) ); ?>>
+								<?php
+								if ( ! isset( $unavailable[ $slug ] ) ) {
+									echo esc_html( $label );
+								} elseif ( 'missing' === $unavailable[ $slug ] ) {
+									/* translators: %s: content type */
+									echo esc_html( sprintf( __( '%s - not installed in H5P', 'lmsable-ai-content-creator-for-h5p' ), $label ) );
+								} else {
+									/* translators: %s: content type */
+									echo esc_html( sprintf( __( '%s - restricted on this site', 'lmsable-ai-content-creator-for-h5p' ), $label ) );
+								}
+								?>
+							</option>
 						<?php endforeach; ?>
 					</select>
+					<?php if ( in_array( 'missing', $unavailable, true ) ) : ?>
+						<p class="accfh-hint">
+							<?php
+							printf(
+								/* translators: %s: link to H5P Content > Add New */
+								esc_html__( 'To use a type that is not installed, open %s, select it and click "Get". Then reload this page.', 'lmsable-ai-content-creator-for-h5p' ),
+								'<a href="' . esc_url( admin_url( 'admin.php?page=h5p_new' ) ) . '">' . esc_html__( 'H5P Content > Add New', 'lmsable-ai-content-creator-for-h5p' ) . '</a>'
+							);
+							?>
+						</p>
+					<?php endif; ?>
 				</div>
 				<div class="accfh-field">
 					<label for="accfh-count" id="accfh-count-label"><?php esc_html_e( 'Number of answers', 'lmsable-ai-content-creator-for-h5p' ); ?></label>
@@ -168,8 +205,8 @@ function accfh_render_admin_page() {
 					</select>
 				</div>
 				<div class="accfh-field accfh-field--full">
-					<span class="accfh-label" id="accfh-source-label"><?php esc_html_e( 'Source material (optional)', 'lmsable-ai-content-creator-for-h5p' ); ?></span>
-					<fieldset class="accfh-radios" aria-labelledby="accfh-source-label">
+					<fieldset class="accfh-radios">
+						<legend class="accfh-label"><?php esc_html_e( 'Source material (optional)', 'lmsable-ai-content-creator-for-h5p' ); ?></legend>
 						<label><input type="radio" name="accfh-source-mode" value="none" checked> <?php esc_html_e( 'None - the chat writes from general knowledge of the topic', 'lmsable-ai-content-creator-for-h5p' ); ?></label>
 						<label><input type="radio" name="accfh-source-mode" value="text"> <?php esc_html_e( 'I will paste the material as text (below)', 'lmsable-ai-content-creator-for-h5p' ); ?></label>
 						<label><input type="radio" name="accfh-source-mode" value="file"> <?php esc_html_e( 'I will attach a file (PDF, DOCX...) directly in the chat window', 'lmsable-ai-content-creator-for-h5p' ); ?></label>
@@ -180,43 +217,54 @@ function accfh_render_admin_page() {
 					<label class="screen-reader-text" for="accfh-source"><?php esc_html_e( 'Source material', 'lmsable-ai-content-creator-for-h5p' ); ?></label>
 					<textarea id="accfh-source" rows="6" hidden placeholder="<?php esc_attr_e( 'Paste a fragment of a procedure, notes or an article for the chat to base the content on.', 'lmsable-ai-content-creator-for-h5p' ); ?>"></textarea>
 				</div>
-				<div class="accfh-field accfh-field--full">
+				<div class="accfh-field accfh-field--full" id="accfh-fidelity-field">
 					<label for="accfh-fidelity"><?php esc_html_e( 'Fidelity to the source', 'lmsable-ai-content-creator-for-h5p' ); ?></label>
-					<input type="range" id="accfh-fidelity" min="1" max="5" step="1" value="3">
-					<div class="accfh-fidelity-labels"><span><?php esc_html_e( 'Strictly per source', 'lmsable-ai-content-creator-for-h5p' ); ?></span><span><?php esc_html_e( 'Balanced', 'lmsable-ai-content-creator-for-h5p' ); ?></span><span><?php esc_html_e( 'Free interpretation', 'lmsable-ai-content-creator-for-h5p' ); ?></span></div>
-					<p class="accfh-hint"><?php esc_html_e( 'Matters only if you provide source material.', 'lmsable-ai-content-creator-for-h5p' ); ?></p>
+					<input type="range" id="accfh-fidelity" min="1" max="5" step="2" value="3">
+					<div class="accfh-fidelity-labels" aria-hidden="true"><span><?php esc_html_e( 'Strictly per source', 'lmsable-ai-content-creator-for-h5p' ); ?></span><span><?php esc_html_e( 'Balanced', 'lmsable-ai-content-creator-for-h5p' ); ?></span><span><?php esc_html_e( 'Free interpretation', 'lmsable-ai-content-creator-for-h5p' ); ?></span></div>
 				</div>
 			</div>
 
 			<p class="accfh-actions">
-				<button type="button" class="button button-primary button-hero" id="accfh-gen"><?php esc_html_e( 'Generate prompt', 'lmsable-ai-content-creator-for-h5p' ); ?></button>
+				<button type="submit" class="button button-primary button-hero" id="accfh-gen"><?php esc_html_e( 'Generate prompt', 'lmsable-ai-content-creator-for-h5p' ); ?></button>
 				<span class="spinner" id="accfh-spin1"></span>
 			</p>
-			<div id="accfh-msg1" class="accfh-err" role="alert" hidden></div>
+			<div role="alert"><div id="accfh-msg1" class="accfh-err" hidden></div></div>
 			<div id="accfh-prompt-box" hidden>
 				<label class="screen-reader-text" for="accfh-prompt"><?php esc_html_e( 'Prompt', 'lmsable-ai-content-creator-for-h5p' ); ?></label>
-				<textarea id="accfh-prompt" rows="12" readonly></textarea>
+				<div role="status"><div id="accfh-stale" class="accfh-hintbox" hidden><?php esc_html_e( 'The brief has changed. This prompt still uses the previous answers. Generate it again.', 'lmsable-ai-content-creator-for-h5p' ); ?></div></div>
+				<textarea id="accfh-prompt" rows="12" readonly dir="auto"></textarea>
 				<p class="accfh-actions">
 					<button type="button" class="button" id="accfh-copy"><?php esc_html_e( 'Copy to clipboard', 'lmsable-ai-content-creator-for-h5p' ); ?></button>
 					<button type="button" class="button" id="accfh-download"><?php esc_html_e( 'Download as .md', 'lmsable-ai-content-creator-for-h5p' ); ?></button>
-					<span id="accfh-manual" role="status" hidden><?php esc_html_e( 'Copy the selected text manually (Ctrl+C or Cmd+C).', 'lmsable-ai-content-creator-for-h5p' ); ?></span>
-					<span id="accfh-copied" role="status" hidden><?php esc_html_e( 'Copied.', 'lmsable-ai-content-creator-for-h5p' ); ?></span>
+					<span role="status">
+						<span id="accfh-manual" hidden><?php esc_html_e( 'Copy the selected text manually (Ctrl+C or Cmd+C).', 'lmsable-ai-content-creator-for-h5p' ); ?></span>
+						<span id="accfh-copied" hidden><?php esc_html_e( 'Copied.', 'lmsable-ai-content-creator-for-h5p' ); ?></span>
+					</span>
 				</p>
 				<div id="accfh-remind" class="accfh-hintbox" hidden><?php esc_html_e( 'Remember to attach the source document (PDF, DOCX...) to the chat conversation. Without it the chatbot cannot read the material.', 'lmsable-ai-content-creator-for-h5p' ); ?></div>
 				<p class="accfh-hint"><?php esc_html_e( 'Paste the prompt into your chatbot, wait for the answer and copy the entire JSON block from it.', 'lmsable-ai-content-creator-for-h5p' ); ?></p>
 			</div>
-		</div>
+		</form>
 
 		<div class="accfh-card">
 			<h2><span class="accfh-step">2</span> <?php esc_html_e( 'Paste the JSON from the chat', 'lmsable-ai-content-creator-for-h5p' ); ?></h2>
 			<p class="accfh-card-desc"><?php esc_html_e( 'We will validate the answer and turn it into native H5P content.', 'lmsable-ai-content-creator-for-h5p' ); ?></p>
 			<label class="screen-reader-text" for="accfh-payload"><?php esc_html_e( 'JSON answer', 'lmsable-ai-content-creator-for-h5p' ); ?></label>
-			<textarea id="accfh-payload" rows="10" placeholder="<?php esc_attr_e( 'Paste the chat answer: the entire JSON block starting with {"schema": "h5p-ai/v1", ...}', 'lmsable-ai-content-creator-for-h5p' ); ?>"></textarea>
+			<textarea id="accfh-payload" rows="10" dir="auto" placeholder="<?php esc_attr_e( 'Paste the chat answer: the entire JSON block starting with {"schema": "h5p-ai/v1", ...}', 'lmsable-ai-content-creator-for-h5p' ); ?>"></textarea>
+			<div class="accfh-field accfh-field--lang">
+				<label for="accfh-create-lang"><?php esc_html_e( 'Language of the exercise buttons', 'lmsable-ai-content-creator-for-h5p' ); ?></label>
+				<select id="accfh-create-lang" aria-describedby="accfh-create-lang-hint">
+					<?php foreach ( accfh_content_languages() as $code => $label ) : ?>
+						<option value="<?php echo esc_attr( $code ); ?>" <?php selected( $code, $default_lang ); ?>><?php echo esc_html( $label ); ?></option>
+					<?php endforeach; ?>
+				</select>
+				<p class="accfh-hint" id="accfh-create-lang-hint"><?php esc_html_e( 'Use the language of the pasted answer. It follows the content language from step 1.', 'lmsable-ai-content-creator-for-h5p' ); ?></p>
+			</div>
 			<p class="accfh-actions">
 				<button type="button" class="button button-primary button-hero" id="accfh-create"><?php esc_html_e( 'Validate and create H5P content', 'lmsable-ai-content-creator-for-h5p' ); ?></button>
 				<span class="spinner" id="accfh-spin2"></span>
 			</p>
-			<div id="accfh-result" role="status" hidden></div>
+			<div role="status"><div id="accfh-result" hidden></div></div>
 		</div>
 	</div>
 	<?php

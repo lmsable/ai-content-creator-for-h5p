@@ -84,6 +84,25 @@ function accfh_sanitize_lang( $lang ) {
 }
 
 /**
+ * Content types that cannot be created now: type slug => reason ("missing" or "restricted").
+ *
+ * @return array<string, string>
+ */
+function accfh_unavailable_types() {
+	$unavailable = array();
+	foreach ( Types::all() as $slug => $machine_name ) {
+		try {
+			if ( null === H5pAi::registry()->latestRunnable( $machine_name ) ) {
+				$unavailable[ $slug ] = 'missing';
+			}
+		} catch ( BuildException $e ) {
+			$unavailable[ $slug ] = 'restricted';
+		}
+	}
+	return $unavailable;
+}
+
+/**
  * Catalog locale of the user interface (validation messages): en, pl or cs.
  */
 function accfh_ui_locale() {
@@ -136,7 +155,7 @@ function accfh_build_prompt( $type, array $brief ) {
  *
  * @param string $raw  Pasted JSON.
  * @param string $lang Content language.
- * @return array|WP_Error array( id, title ) or error with the message (and 'validation' data).
+ * @return array|WP_Error array( id, title, notes ) or error with the message (and 'validation' data).
  */
 function accfh_create_from_json( $raw, $lang ) {
 	$locale = accfh_ui_locale();
@@ -152,16 +171,36 @@ function accfh_create_from_json( $raw, $lang ) {
 	} catch ( BuildException $e ) {
 		return new WP_Error( $e->getErrorCode(), $e->getMessage() );
 	} catch ( Throwable $e ) {
-		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Only with WP_DEBUG, so the failure can be diagnosed.
-			error_log( 'lmsable-ai-content-creator-for-h5p: ' . get_class( $e ) . ': ' . $e->getMessage() );
-		}
+		accfh_log_error( $e );
 		return new WP_Error( 'unexpected', __( 'The content could not be created because of an unexpected error. Please try again; if it keeps happening, check that the H5P plugin and its content types are up to date.', 'lmsable-ai-content-creator-for-h5p' ) );
+	}
+
+	$notes = Validator::remarks( $data, $locale );
+	if ( 'en' !== $lang && null === H5pAi::registry()->translationJson( $built->library, $lang ) ) {
+		$notes[] = sprintf(
+			/* translators: 1: content type, e.g. Flashcards (Dialog Cards), 2: language, e.g. Polish */
+			__( 'H5P has no translation of "%1$s" for this language: %2$s. The buttons of the exercise are in English. You can change their texts in the H5P editor.', 'lmsable-ai-content-creator-for-h5p' ),
+			accfh_type_labels()[ $data['type'] ],
+			accfh_content_languages()[ $lang ] ?? $lang
+		);
 	}
 	return array(
 		'id'    => $id,
 		'title' => $data['title'],
+		'notes' => $notes,
 	);
+}
+
+/**
+ * Logs an exception when WP_DEBUG is on, so the failure can be diagnosed.
+ *
+ * @param Throwable $e Exception.
+ */
+function accfh_log_error( Throwable $e ) {
+	if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Only with WP_DEBUG.
+		error_log( 'lmsable-ai-content-creator-for-h5p: ' . get_class( $e ) . ': ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine() );
+	}
 }
 
 /**

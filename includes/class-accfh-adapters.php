@@ -174,12 +174,28 @@ class ACCFH_Content_Store implements ContentStore {
 	private $filter_failures = array();
 
 	/**
+	 * Saved items for which a listener of accfh_content_created failed (content ID => true).
+	 *
+	 * @var array
+	 */
+	private $listener_failures = array();
+
+	/**
 	 * Whether H5P could not filter the parameters of an item saved in this request.
 	 *
 	 * @param int $id Content ID.
 	 */
 	public function filteringFailed( int $id ): bool {
 		return isset( $this->filter_failures[ $id ] );
+	}
+
+	/**
+	 * Whether another plugin failed in the accfh_content_created action for an item saved in this request.
+	 *
+	 * @param int $id Content ID.
+	 */
+	public function listenerFailed( int $id ): bool {
+		return isset( $this->listener_failures[ $id ] );
 	}
 
 	/**
@@ -237,14 +253,30 @@ class ACCFH_Content_Store implements ContentStore {
 		}
 
 		/**
-		 * Fires after the plugin created H5P content.
+		 * Fires after the plugin created H5P content. An exception thrown by a listener is
+		 * logged and does not change the result: the content is already saved.
 		 *
 		 * @param int    $content_id   Content ID.
 		 * @param string $machine_name Main library machine name.
 		 */
-		do_action( 'accfh_content_created', (int) $content_id, $library->machineName );
+		try {
+			do_action( 'accfh_content_created', (int) $content_id, $library->machineName );
+		} catch ( Throwable $e ) {
+			$this->listener_failures[ (int) $content_id ] = true; // The creator shows a note.
+			accfh_log_error( $e );
+		}
 
 		return (int) $content_id;
+	}
+
+	/**
+	 * Title of saved content, null when the content does not exist (any more).
+	 *
+	 * @param int $id Content ID.
+	 */
+	public function savedTitle( int $id ): ?string {
+		$content = H5P_Plugin::get_instance()->get_content( $id );
+		return is_array( $content ) ? (string) $content['title'] : null;
 	}
 
 	/**

@@ -82,17 +82,53 @@ function accfh_ajax_create() {
 		wp_send_json_error( array( 'message' => __( 'The H5P plugin is not active.', 'lmsable-ai-content-creator-for-h5p' ) ), 400 );
 	}
 	// The JSON is validated and every field is sanitized before it is saved (see Validator and builders).
-	$raw = isset( $_POST['payload'] ) ? (string) wp_unslash( $_POST['payload'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+	$raw = isset( $_POST['payload'] ) && is_string( $_POST['payload'] ) ? wp_unslash( $_POST['payload'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 	if ( '' === trim( $raw ) ) {
-		wp_send_json_error( array( 'message' => __( 'Paste the JSON answer from the chat first.', 'lmsable-ai-content-creator-for-h5p' ) ), 400 );
+		wp_send_json_error(
+			array(
+				'message' => __( 'Paste the JSON answer from the chat first.', 'lmsable-ai-content-creator-for-h5p' ),
+				'invalid' => true,
+			),
+			400
+		);
 	}
 	$lang = accfh_sanitize_lang( isset( $_POST['lang'] ) ? sanitize_text_field( wp_unslash( $_POST['lang'] ) ) : '' );
 
+	/*
+	 * The browser sends the same request ID when it repeats an answer: after a lost connection, an
+	 * error reported after saving, or a second click. For an hour the content saved for it is
+	 * returned instead of a second copy. While the first request is still being saved, the second
+	 * one is refused.
+	 */
+	$request = isset( $_POST['request'] ) ? sanitize_key( wp_unslash( $_POST['request'] ) ) : '';
+	$marker  = 'accfh_saved_' . md5( get_current_user_id() . '|' . $request );
+	$store   = \LMSable\AiContentCreatorH5P\H5pAi::store();
+	if ( '' !== $request && $store instanceof ACCFH_Content_Store ) {
+		$saved = get_transient( $marker );
+		if ( 'pending' === $saved ) {
+			wp_send_json_error( array( 'message' => __( 'This answer is being saved right now. Wait a moment and try again.', 'lmsable-ai-content-creator-for-h5p' ) ), 409 );
+		}
+		$title = $saved ? $store->savedTitle( (int) $saved['id'] ) : null;
+		if ( null !== $title ) {
+			wp_send_json_success( array( 'existing' => true ) + accfh_ajax_created( (int) $saved['id'], $title ) + $saved );
+		}
+		set_transient( $marker, 'pending', MINUTE_IN_SECONDS );
+		add_action(
+			'accfh_content_created',
+			function ( $content_id ) use ( $marker ) {
+				set_transient( $marker, array( 'id' => (int) $content_id ), HOUR_IN_SECONDS );
+			},
+			PHP_INT_MIN // Before other listeners, so an error in one of them does not lose the marker.
+		);
+	}
+
 	$result = accfh_create_from_json( $raw, $lang );
 	if ( is_wp_error( $result ) ) {
+		delete_transient( $marker );
 		wp_send_json_error(
 			array(
 				'message' => $result->get_error_message(),
+				'invalid' => 'validation' === $result->get_error_code(),
 				'errors'  => (array) $result->get_error_data( 'validation' ),
 			),
 			400
@@ -100,19 +136,39 @@ function accfh_ajax_create() {
 	}
 
 	$id      = (int) $result['id'];
-	$store   = \LMSable\AiContentCreatorH5P\H5pAi::store();
-	$warning = $store instanceof ACCFH_Content_Store && $store->filteringFailed( $id )
-		? __( 'Saved, but H5P could not prepare the preview. Check the preview before importing again.', 'lmsable-ai-content-creator-for-h5p' )
-		: '';
-	wp_send_json_success(
-		array(
-			'id'        => $id,
-			'title'     => $result['title'],
-			'warning'   => $warning,
-			'shortcode' => '[h5p id="' . $id . '"]',
-			'edit_url'  => admin_url( 'admin.php?page=h5p_new&id=' . $id ),
-			'view_url'  => admin_url( 'admin.php?page=h5p&task=show&id=' . $id ),
-		)
-	);
+	$warning = '';
+	if ( $store instanceof ACCFH_Content_Store ) {
+		if ( $store->filteringFailed( $id ) ) {
+			$warning = __( 'Saved, but H5P could not prepare the preview. Check the preview before importing again.', 'lmsable-ai-content-creator-for-h5p' );
+		}
+		if ( $store->listenerFailed( $id ) ) {
+			$result['notes'][] = __( 'Another plugin reported an error after the content was saved. Its own follow-up steps may be missing.', 'lmsable-ai-content-creator-for-h5p' );
+		}
+	}
+	$response = array(
+		'warning' => $warning,
+		'notes'   => $result['notes'],
+	) + accfh_ajax_created( $id, $result['title'] );
+	if ( '' !== $request ) {
+		set_transient( $marker, $response, HOUR_IN_SECONDS );
+	}
+	wp_send_json_success( $response );
 }
 add_action( 'wp_ajax_accfh_create', 'accfh_ajax_create' );
+
+/**
+ * Data about saved content for the creator screen.
+ *
+ * @param int    $id    Content ID.
+ * @param string $title Title.
+ * @return array<string, int|string>
+ */
+function accfh_ajax_created( $id, $title ) {
+	return array(
+		'id'        => $id,
+		'title'     => $title,
+		'shortcode' => '[h5p id="' . $id . '"]',
+		'edit_url'  => admin_url( 'admin.php?page=h5p_new&id=' . $id ),
+		'view_url'  => admin_url( 'admin.php?page=h5p&task=show&id=' . $id ),
+	);
+}

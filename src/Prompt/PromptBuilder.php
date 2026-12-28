@@ -129,14 +129,14 @@ final class PromptBuilder {
 		$fidelity = isset( $brief['fidelity'] ) ? (int) $brief['fidelity'] : 3;
 
 		$ctx = array( self::common( $locale, 'ctx_topic' ) . ( isset( $brief['topic'] ) ? $brief['topic'] : '' ) );
-		if ( ! empty( $brief['audience'] ) ) {
+		if ( '' !== (string) ( $brief['audience'] ?? '' ) ) {
 			$ctx[] = self::common( $locale, 'ctx_audience' ) . $brief['audience'];
 		}
 		if ( ! empty( $brief['level'] ) ) {
 			$level = self::common( $locale, 'level_' . $brief['level'] );
 			$ctx[] = self::common( $locale, 'ctx_level' ) . ( '' !== $level ? $level : $brief['level'] );
 		}
-		if ( ! empty( $brief['goal'] ) ) {
+		if ( '' !== (string) ( $brief['goal'] ?? '' ) ) {
 			$ctx[] = self::common( $locale, 'ctx_goal' ) . $brief['goal'];
 		}
 		$ctx[] = self::common( $locale, 'ctx_tone' ) . $tone[0];
@@ -158,7 +158,8 @@ final class PromptBuilder {
 			$rules_md .= ( $i + 1 ) . '. ' . $r . "\n";
 		}
 
-		$source      = isset( $brief['source_text'] ) ? trim( (string) $brief['source_text'] ) : '';
+		// The material must not close its own block.
+		$source      = isset( $brief['source_text'] ) ? str_ireplace( '</source_material', '< /source_material', trim( (string) $brief['source_text'] ) ) : '';
 		$source_mode = self::sourceMode( $brief );
 		$source_md   = '';
 		if ( 'file' === $source_mode ) {
@@ -168,7 +169,9 @@ final class PromptBuilder {
 				. self::fidelityInstruction( $fidelity, $locale, 'file' ) . "\n\n";
 		} elseif ( 'text' === $source_mode && '' !== $source ) {
 			$source_md = '## ' . self::common( $locale, 'source_header' ) . "\n"
-				. self::fidelityInstruction( $fidelity, $locale, 'inline' ) . "\n\n" . $source . "\n\n";
+				. self::fidelityInstruction( $fidelity, $locale, 'inline' ) . "\n"
+				. self::common( $locale, 'source_inline_note' ) . "\n\n"
+				. "<source_material>\n" . $source . "\n</source_material>\n\n";
 		}
 
 		return self::common( $locale, 'intro_text' ) . "\n\n"

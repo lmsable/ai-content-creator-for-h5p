@@ -11,11 +11,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 return [
-	'task' => 'Create an accordion with %d panels (FAQ or thematic sections). Each panel answers one common question or explains one principle — concisely but completely.',
+	'task' => 'Create an accordion with %d panels (FAQ or thematic sections). Each panel answers one common question or explains one principle - concisely but completely.',
 
 	'rules' => [
 		'Each panel has "title" (heading, max. 150 characters) and "content" (text, max. 2000 characters).',
-		'Panels follow FAQ (question-answer) or thematic section format — always practical, not abstract.',
+		'Panels follow FAQ (question-answer) or thematic section format - always practical, not abstract.',
 		'Start with the most frequently asked question, end with a panel summarizing key principles.',
 	],
 
@@ -36,7 +36,7 @@ return [
   "panels": [
     {
       "title": "Can I use public Wi-Fi in a café?",
-      "content": "<p>Avoid public networks without a password. If you must connect, use <strong>VPN</strong> — it encrypts all communication.</p><p>At the office, use only company Wi-Fi (your administrator will provide the password).</p>"
+      "content": "<p>Avoid public networks without a password. If you must connect, use <strong>VPN</strong> - it encrypts all communication.</p><p>At the office, use only company Wi-Fi (your administrator will provide the password).</p>"
     },
     {
       "title": "How do I securely send documents?",
@@ -44,11 +44,11 @@ return [
     },
     {
       "title": "Can I share my password with colleagues?",
-      "content": "<p><strong>No.</strong> Each employee has their own account — this creates an audit trail of who did what.</p><p>If someone needs access, they should ask the administrator to grant permissions, not borrow your password.</p>"
+      "content": "<p><strong>No.</strong> Each employee has their own account - this creates an audit trail of who did what.</p><p>If someone needs access, they should ask the administrator to grant permissions, not borrow your password.</p>"
     },
     {
       "title": "What should I do if someone impersonated me in email?",
-      "content": "<p>Immediately change your password, enable two-factor authentication, and notify the administrator.</p><p>Also check your login history — the administrator can logout and block suspicious sessions.</p>"
+      "content": "<p>Immediately change your password, enable two-factor authentication, and notify the administrator.</p><p>Also check your login history - the administrator can logout and block suspicious sessions.</p>"
     }
   ]
 }',
