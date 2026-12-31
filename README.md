@@ -20,7 +20,8 @@ Supported content types: Multiple Choice, True/False Question, Fill in the Blank
 | `resources/prompts/{en,pl,cs}/` | Prompt texts per content type |
 | `resources/lang/{en,pl,cs}/` | Validator and builder messages |
 | `assets/` | Admin CSS and JS |
-| `languages/` | `.pot` and the Polish translation |
+| `languages/` | `.pot` template |
+| `translations/` | Polish `.po`, to import on translate.wordpress.org; not in the release package |
 
 ## The `h5p-ai/v1` format
 
@@ -34,10 +35,10 @@ Every answer is one JSON object with `"schema": "h5p-ai/v1"`, a `"type"` (`multi
 ## Build a release ZIP
 
 ```sh
-git -c core.autocrlf=false archive --prefix=lmsable-ai-content-creator-for-h5p/ -o lmsable-ai-content-creator-for-h5p-1.0.6.zip HEAD
+git -c core.autocrlf=false archive --prefix=lmsable-ai-content-creator-for-h5p/ -o lmsable-ai-content-creator-for-h5p-1.0.7.zip HEAD
 ```
 
-`tests/`, `docs/`, `.wordpress-org/` and this file are excluded by `.gitattributes`.
+`tests/`, `docs/`, `translations/`, `.wordpress-org/` and this file are excluded by `.gitattributes`.
 
 ## License
 

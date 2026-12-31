@@ -4,7 +4,7 @@ Tags: h5p, ai, chatgpt, e-learning, quiz
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.6
+Stable tag: 1.0.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -85,7 +85,7 @@ Users who can create H5P content (the H5P capability `edit_h5p_contents`). Devel
 
 = Is it translated? =
 
-The plugin is translation-ready. A Polish translation is included.
+The plugin is translation-ready. Translations of the plugin screen come from [translate.wordpress.org](https://translate.wordpress.org/), where anyone can contribute. Prompts and validation messages are included in English, Polish and Czech.
 
 = Is this an official H5P plugin? =
 
@@ -98,6 +98,9 @@ No. It is an independent add-on for the H5P plugin and is not affiliated with or
 3. The created flashcards on the front end.
 
 == Changelog ==
+
+= 1.0.7 =
+* Translations of the plugin screen now come from WordPress.org instead of files in the plugin. Until a translation is available there, the screen is in English.
 
 = 1.0.6 =
 * A second click, or a retry within an hour after a lost connection, returns the content that was already saved instead of a second copy. Errors of the server and of the connection have separate messages.
@@ -148,6 +151,9 @@ No. It is an independent add-on for the H5P plugin and is not affiliated with or
 * First public release: Multiple Choice, True/False Question, Fill in the Blanks, Dialog Cards and Accordion.
 
 == Upgrade Notice ==
+
+= 1.0.7 =
+Translations of the plugin screen now come from WordPress.org.
 
 = 1.0.6 =
 A repeated request no longer creates a second copy, and more gaps that H5P could not grade are reported before saving.

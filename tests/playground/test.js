@@ -177,6 +177,32 @@ const TYPES = {
     const et = await ep.locator('#accfh-result').innerText();
     log('restricted: refused for the editor with a clear message', (await ep.locator('#accfh-result .accfh-err').count()) === 1 && /restricted/.test(et), et.replace(/\s+/g, ' '));
   }
+  // Direct requests without a valid nonce or without the capability.
+  const post = async (context, action, nonce) => {
+    const form = { action, type: 'multichoice', topic: 'Nonce test', payload: fs.readFileSync(path.join(FIX, 'multichoice.json'), 'utf8') };
+    if (nonce !== null) { form.nonce = nonce; }
+    const r = await context.request.post(`${BASE}/wp-admin/admin-ajax.php`, { form });
+    return `${r.status()} ${await r.text()}`;
+  };
+  const sctx = await browser.newContext();
+  await sctx.addCookies([{ name: 'playground_auto_login_already_happened', value: '1', url: BASE }]);
+  const sp = await sctx.newPage();
+  await sp.goto(`${BASE}/wp-login.php`, { waitUntil: 'domcontentloaded', timeout: 120000 });
+  await sp.fill('#user_login', 'accfh_subscriber');
+  await sp.fill('#user_pass', 'accfh-subscriber-pass');
+  await Promise.all([sp.waitForNavigation({ timeout: 120000 }), sp.click('#wp-submit')]);
+  const editorNonce = await ep.evaluate(() => window.accfhConfig.nonce);
+  for (const action of ['accfh_prompt', 'accfh_create']) {
+    const missing = await post(ectx, action, null);
+    log(`${action}: refused without a nonce`, /^403 .*session has expired/.test(missing), missing.slice(0, 160));
+    const wrong = await post(ectx, action, 'wrong');
+    log(`${action}: refused with a wrong nonce`, /^403 .*session has expired/.test(wrong), wrong.slice(0, 160));
+    const denied = await post(sctx, action, editorNonce);
+    log(`${action}: refused for a subscriber`, /^403 .*not allowed to create H5P content/.test(denied), denied.slice(0, 160));
+  }
+  const allowed = await post(ectx, 'accfh_prompt', editorNonce);
+  log('accfh_prompt: allowed with the nonce', /^200 .*"success":true/.test(allowed), allowed.slice(0, 80));
+  await sctx.close();
   await ectx.close();
   await openCreator();
   take();
