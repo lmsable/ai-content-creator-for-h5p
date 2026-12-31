@@ -1,6 +1,6 @@
 <?php
 /**
- * Test harness only: creates the editor test user (?user=1), sets the "restricted"
+ * Test harness only: creates the editor and subscriber test users (?user=1), sets the "restricted"
  * flag of a library (?lib=H5P.TrueFalse&restricted=1|0) and returns the saved
  * parameters of a content (?content=N). ?delete=N deletes a content. ?unreadable=1|0 switches a
  * must-use plugin that makes H5P fail to read back a content whose pasted JSON contains
@@ -25,6 +25,16 @@ if ( isset( $_GET['user'] ) && ! username_exists( 'accfh_editor' ) ) {
 			'user_pass'  => 'accfh-editor-pass',
 			'user_email' => 'editor@example.com',
 			'role'       => 'editor',
+		)
+	);
+}
+if ( isset( $_GET['user'] ) && ! username_exists( 'accfh_subscriber' ) ) {
+	wp_insert_user(
+		array(
+			'user_login' => 'accfh_subscriber',
+			'user_pass'  => 'accfh-subscriber-pass',
+			'user_email' => 'subscriber@example.com',
+			'role'       => 'subscriber',
 		)
 	);
 }

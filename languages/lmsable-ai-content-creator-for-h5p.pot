@@ -1,40 +1,42 @@
-#
+# Copyright (C) 2026 LMSable
+# This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: LMSable AI Content Creator for H5P 1.0.6\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/lmsable-ai-content-creator-for-h5p\n"
-"POT-Creation-Date: 2026-12-28 13:12+0000\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-31T09:51:08+01:00\n"
+"Project-Id-Version: LMSable AI Content Creator for H5P 1.0.7\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/lmsable-ai-content-creator-for-h5p\n"
 "X-Domain: lmsable-ai-content-creator-for-h5p\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: lmsable-ai-content-creator-for-h5p.php
+#: lmsable-ai-content-creator-for-h5p.php:3
 #: includes/admin-page.php:124
 msgid "LMSable AI Content Creator for H5P"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: lmsable-ai-content-creator-for-h5p.php
+#: lmsable-ai-content-creator-for-h5p.php:4
 msgid "https://lmsable.com/h5p-wordpress-plugin"
 msgstr ""
 
 #. Description of the plugin
-#: lmsable-ai-content-creator-for-h5p.php
+#: lmsable-ai-content-creator-for-h5p.php:5
 msgid "Create H5P content with your own ChatGPT, Claude or other chatbot: fill in a short brief, copy the prompt, paste the JSON answer back and get ready H5P content (Multiple Choice, True/False, Fill in the Blanks, Dialog Cards, Accordion)."
 msgstr ""
 
 #. Author of the plugin
-#: lmsable-ai-content-creator-for-h5p.php
+#: lmsable-ai-content-creator-for-h5p.php:10
 msgid "LMSable"
 msgstr ""
 
 #. Author URI of the plugin
-#: lmsable-ai-content-creator-for-h5p.php
+#: lmsable-ai-content-creator-for-h5p.php:11
 msgid "https://lmsable.com"
 msgstr ""
 
@@ -97,7 +99,7 @@ msgid "Enter a whole number from %1$d to %2$d, or leave the field empty."
 msgstr ""
 
 #: includes/admin-page.php:91
-#: includes/ajax.php:26
+#: includes/ajax.php:24
 msgid "Your session has expired. Copy your text, reload the page and try again."
 msgstr ""
 
@@ -145,12 +147,12 @@ msgid "Allowed: %1$d to %2$d. Leave empty for the default."
 msgstr ""
 
 #: includes/admin-page.php:114
-#: includes/ajax.php:18
+#: includes/ajax.php:17
 msgid "You are not allowed to create H5P content."
 msgstr ""
 
 #: includes/admin-page.php:117
-#: includes/ajax.php:82
+#: includes/ajax.php:84
 #: includes/class-accfh-adapters.php:213
 msgid "The H5P plugin is not active."
 msgstr ""
@@ -377,19 +379,19 @@ msgstr ""
 msgid "Unknown content type."
 msgstr ""
 
-#: includes/ajax.php:89
+#: includes/ajax.php:91
 msgid "Paste the JSON answer from the chat first."
 msgstr ""
 
-#: includes/ajax.php:109
+#: includes/ajax.php:111
 msgid "This answer is being saved right now. Wait a moment and try again."
 msgstr ""
 
-#: includes/ajax.php:142
+#: includes/ajax.php:144
 msgid "Saved, but H5P could not prepare the preview. Check the preview before importing again."
 msgstr ""
 
-#: includes/ajax.php:145
+#: includes/ajax.php:147
 msgid "Another plugin reported an error after the content was saved. Its own follow-up steps may be missing."
 msgstr ""
 
