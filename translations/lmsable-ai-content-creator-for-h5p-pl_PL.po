@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: LMSable AI Content Creator for H5P 1.0.6\n"
+"Project-Id-Version: LMSable AI Content Creator for H5P 1.0.7\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/lmsable-ai-content-creator-for-h5p\n"
 "Last-Translator: LMSable\n"
 "Language-Team: Polish\n"
@@ -454,7 +454,7 @@ msgstr "%s - zablokowane w tej witrynie"
 #: includes/admin-page.php:156
 #, php-format
 msgid "To use a type that is not installed, open %s, select it and click \"Get\". Then reload this page."
-msgstr "Aby użyć typu, którego brakuje, otwórz %s, wybierz go i kliknij \"Pobierz\" (Get). Potem odśwież tę stronę."
+msgstr "Aby użyć typu, którego brakuje, otwórz %s, wybierz go i kliknij „Pobierz” (Get). Potem odśwież tę stronę."
 
 #: includes/admin-page.php:157
 msgid "H5P Content > Add New"
@@ -476,7 +476,7 @@ msgstr "Wybierz język wklejonej odpowiedzi. Domyślnie to język treści z krok
 #: includes/functions.php:182
 #, php-format
 msgid "H5P has no translation of \"%1$s\" for this language: %2$s. The buttons of the exercise are in English. You can change their texts in the H5P editor."
-msgstr "H5P nie ma tłumaczenia typu \"%1$s\" na ten język: %2$s. Przyciski ćwiczenia są po angielsku. Ich teksty zmienisz w edytorze H5P."
+msgstr "H5P nie ma tłumaczenia typu „%1$s” na ten język: %2$s. Przyciski ćwiczenia są po angielsku. Ich teksty zmienisz w edytorze H5P."
 
 #: includes/ajax.php:109
 msgid "This answer is being saved right now. Wait a moment and try again."
